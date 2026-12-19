@@ -53,6 +53,9 @@ jobs:
       - name: Unit tests
         run: npm run test
 
+      - name: Integration tests
+        run: npx vitest run --config vitest.integration.config.ts
+
       - name: Build
         run: npm run build
 
