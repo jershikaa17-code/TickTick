@@ -29,14 +29,14 @@ const SORT_COLUMNS: Record<ListTasksQuery['sortBy'], string> = {
 export async function createTask(userId: string, input: CreateTaskInput): Promise<Task> {
   const result = await query<Task>(
     `INSERT INTO tasks (user_id, list_id, title, description, priority, due_date)
-     VALUES ($1, $2, $3, $4, COALESCE($5, 'none'), $6)
+     VALUES ($1, $2, $3, $4, $5::task_priority, $6)
      RETURNING *`,
     [
       userId,
       input.listId,
       input.title,
       input.description ?? null,
-      input.priority ?? null,
+      input.priority ?? 'none',
       input.dueDate ?? null,
     ],
   );
@@ -105,20 +105,20 @@ export async function updateTask(
   const sets: string[] = [];
   const params: unknown[] = [];
 
-  function set(column: string, value: unknown) {
+  function set(column: string, value: unknown, cast?: string) {
     params.push(value);
-    sets.push(`${column} = $${params.length}`);
+    sets.push(`${column} = $${params.length}${cast ? `::${cast}` : ''}`);
   }
 
   if (input.listId !== undefined) set('list_id', input.listId);
   if (input.title !== undefined) set('title', input.title);
   if (input.description !== undefined) set('description', input.description);
-  if (input.priority !== undefined) set('priority', input.priority);
+  if (input.priority !== undefined) set('priority', input.priority, 'task_priority');
   if (input.dueDate !== undefined) set('due_date', input.dueDate);
   if (input.sortOrder !== undefined) set('sort_order', input.sortOrder);
 
   if (input.status !== undefined) {
-    set('status', input.status);
+    set('status', input.status, 'task_status');
     set('completed_at', input.status === 'completed' ? new Date() : null);
   }
 
