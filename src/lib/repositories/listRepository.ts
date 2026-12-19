@@ -28,6 +28,14 @@ export async function createList(
   return result.rows[0];
 }
 
+export async function findListById(userId: string, listId: string): Promise<List | null> {
+  const result = await query<List>('SELECT * FROM lists WHERE id = $1 AND user_id = $2', [
+    listId,
+    userId,
+  ]);
+  return result.rows[0] ?? null;
+}
+
 export async function listListsForUser(userId: string): Promise<List[]> {
   const result = await query<List>(
     'SELECT * FROM lists WHERE user_id = $1 ORDER BY sort_order, created_at',

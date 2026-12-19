@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+export const taskPrioritySchema = z.enum(['none', 'low', 'medium', 'high']);
+export const taskStatusSchema = z.enum(['active', 'completed']);
+
+export const createTaskSchema = z.object({
+  listId: z.uuid(),
+  title: z.string().trim().min(1).max(500),
+  description: z.string().max(10_000).optional(),
+  priority: taskPrioritySchema.optional(),
+  dueDate: z.iso.datetime().optional(),
+});
+
+export type CreateTaskInput = z.infer<typeof createTaskSchema>;
+
+export const updateTaskSchema = z
+  .object({
+    listId: z.uuid().optional(),
+    title: z.string().trim().min(1).max(500).optional(),
+    description: z.string().max(10_000).nullable().optional(),
+    status: taskStatusSchema.optional(),
+    priority: taskPrioritySchema.optional(),
+    dueDate: z.iso.datetime().nullable().optional(),
+    sortOrder: z.number().int().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided',
+  });
+
+export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
+
+const SORT_FIELDS = ['created_at', 'due_date', 'priority', 'sort_order', 'title'] as const;
+
+export const listTasksQuerySchema = z.object({
+  listId: z.uuid().optional(),
+  status: taskStatusSchema.optional(),
+  priority: taskPrioritySchema.optional(),
+  search: z.string().trim().max(200).optional(),
+  dueBefore: z.iso.datetime().optional(),
+  dueAfter: z.iso.datetime().optional(),
+  sortBy: z.enum(SORT_FIELDS).default('sort_order'),
+  sortDir: z.enum(['asc', 'desc']).default('asc'),
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+export type ListTasksQuery = z.infer<typeof listTasksQuerySchema>;
