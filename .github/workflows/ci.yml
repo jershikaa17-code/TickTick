@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DATABASE_URL: postgresql://ticktick:ticktick@localhost:5432/ticktick
+  JWT_ACCESS_SECRET: ci-placeholder-access-secret-please-change-me-123456
+  JWT_REFRESH_SECRET: ci-placeholder-refresh-secret-please-change-me-123456
+  APP_URL: http://localhost:3000
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ticktick
+          POSTGRES_PASSWORD: ticktick
+          POSTGRES_DB: ticktick
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ticktick"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Run migrations
+        run: npx node-pg-migrate up
+
+      - name: Unit tests
+        run: npm run test
+
+      - name: Build
+        run: npm run build
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: npm run test:e2e

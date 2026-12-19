@@ -1,0 +1,9 @@
+{
+  "migrations-dir": "migrations",
+  "migration-file-language": "ts",
+  "tsconfig": "tsconfig.json",
+  "schema": "public",
+  "create-schema": false,
+  "migrations-schema": "public",
+  "migrations-table": "pgmigrations"
+}
