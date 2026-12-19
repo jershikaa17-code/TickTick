@@ -8,7 +8,7 @@ import { ACCESS_TOKEN_COOKIE } from '@/lib/auth/session';
  * used inside every protected API route (the `pg` driver cannot run in the
  * Edge runtime, so real verification happens in Node route handlers).
  */
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const hasSession = req.cookies.has(ACCESS_TOKEN_COOKIE);
 
   if (!hasSession) {
