@@ -27,15 +27,26 @@ export function HabitTrackerView() {
   return (
     <div className="flex h-full flex-col">
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-bold">Habit</h1>
-        <button
-          type="button"
-          onClick={() => setShowForm((s) => !s)}
-          className="rounded-md px-2 py-1 text-xs"
-          style={{ background: 'var(--surface)' }}
-        >
-          + Add habit
-        </button>
+        <h1 className="text-lg font-bold">Habits</h1>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowForm((s) => !s)}
+            className="rounded-md px-2 py-1 text-xs"
+            style={{ background: 'var(--surface)' }}
+          >
+            + Add habit
+          </button>
+          <button
+            type="button"
+            aria-label="More options"
+            title="More options"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-sm"
+            style={{ color: 'var(--foreground-muted)' }}
+          >
+            ⋯
+          </button>
+        </div>
       </div>
 
       {showForm && (
@@ -79,8 +90,8 @@ export function HabitTrackerView() {
 
       {!loading && habits.length === 0 && (
         <div className="flex flex-1 flex-col items-center justify-center" style={{ color: 'var(--foreground-muted)' }}>
-          <p className="text-sm font-medium">Develop a habit</p>
-          <p className="text-xs">Every little bit counts</p>
+          <p className="text-sm font-medium">No habits tracked yet</p>
+          <p className="text-xs">Start one and build momentum, one day at a time</p>
         </div>
       )}
 

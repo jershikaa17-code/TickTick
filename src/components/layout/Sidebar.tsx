@@ -110,8 +110,8 @@ export function Sidebar() {
                   isActive(`/app/list/${list.id}`) ? { background: 'var(--surface-active)' } : undefined
                 }
               >
-                <span className="text-[15px]">{list.is_folder ? '📁' : '📋'}</span>
-                {list.name}
+                <ListDot color={list.color} isFolder={list.is_folder} />
+                <span className="truncate">{list.name}</span>
               </Link>
               {list.is_folder && (
                 <div className="ml-4 border-l pl-2" style={{ borderColor: 'var(--border)' }}>
@@ -128,14 +128,31 @@ export function Sidebar() {
                             : undefined
                         }
                       >
-                        <span className="text-[15px]">📋</span>
-                        {child.name}
+                        <ListDot color={child.color} isFolder={false} />
+                        <span className="truncate">{child.name}</span>
                       </Link>
                     ))}
                 </div>
               )}
             </div>
           ))}
+          {topLevelLists.length === 0 && (
+            <p className="px-2.5 text-xs leading-snug" style={{ color: 'var(--foreground-muted)' }}>
+              Organize tasks with lists. Click + to create one.
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-0.5">
+          <p
+            className="px-2.5 pb-1 text-xs font-semibold tracking-wide"
+            style={{ color: 'var(--foreground-muted)' }}
+          >
+            Filters
+          </p>
+          <p className="px-2.5 text-xs leading-snug" style={{ color: 'var(--foreground-muted)' }}>
+            Display tasks filtered by list, date, priority, tag, and more.
+          </p>
         </div>
 
         <div className="space-y-0.5">
@@ -166,11 +183,46 @@ export function Sidebar() {
               }
             >
               <span style={{ color: 'var(--foreground-muted)' }}>#</span>
-              {tag.name}
+              <span className="truncate">{tag.name}</span>
             </Link>
           ))}
+          {tags.length === 0 && (
+            <p className="px-2.5 text-xs leading-snug" style={{ color: 'var(--foreground-muted)' }}>
+              Categorize tasks with tags. Type &ldquo;#&rdquo; while adding a task to pick one quickly.
+            </p>
+          )}
         </div>
       </nav>
+
+      <Link
+        href="/app/settings"
+        className="mx-2.5 mb-3 flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] font-medium"
+        style={{ background: 'var(--surface-hover)', color: 'var(--color-premium)' }}
+      >
+        <span aria-hidden>✦</span>
+        Upgrade to Premium
+      </Link>
     </aside>
+  );
+}
+
+function ListDot({ color, isFolder }: { color: string | null; isFolder: boolean }) {
+  if (isFolder) {
+    return (
+      <span
+        className="flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-[3px] text-[10px]"
+        style={{ background: 'var(--surface-active)' }}
+        aria-hidden
+      >
+        ▸
+      </span>
+    );
+  }
+  return (
+    <span
+      className="h-2 w-2 shrink-0 rounded-full"
+      style={{ background: color ?? 'var(--foreground-muted)' }}
+      aria-hidden
+    />
   );
 }

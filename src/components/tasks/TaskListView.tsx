@@ -10,6 +10,15 @@ import { AddTaskInput } from './AddTaskInput';
 import { TaskItem } from './TaskItem';
 import { TaskDetailPanel } from './TaskDetailPanel';
 import { TaskFilterBar, type SortBy } from './TaskFilterBar';
+import { EmptyState } from './EmptyState';
+
+const EMPTY_STATE_COPY: Record<string, { title: string; subtitle: string }> = {
+  today: { title: 'All clear for today', subtitle: 'Enjoy the free time, or add something new.' },
+  tomorrow: { title: 'Nothing due tomorrow', subtitle: 'Plan ahead by adding a task.' },
+  upcoming: { title: 'Nothing coming up', subtitle: 'Tasks due in the next few days will show here.' },
+  completed: { title: 'No completed tasks yet', subtitle: 'Finished tasks will show up here.' },
+  default: { title: 'No tasks', subtitle: 'Captures all your tasks and ideas.' },
+};
 
 interface TaskListViewProps {
   title: string;
@@ -76,9 +85,7 @@ export function TaskListView({ title, view, listId, tag }: TaskListViewProps) {
         {loading && <p style={{ color: 'var(--foreground-muted)' }}>Loading…</p>}
         {error && <p style={{ color: 'var(--color-danger)' }}>{error}</p>}
         {!loading && !error && tasks.length === 0 && (
-          <p className="px-2 py-1 text-sm" style={{ color: 'var(--foreground-muted)' }}>
-            No tasks
-          </p>
+          <EmptyState {...(EMPTY_STATE_COPY[view ?? 'default'] ?? EMPTY_STATE_COPY.default)} />
         )}
 
         <div>
