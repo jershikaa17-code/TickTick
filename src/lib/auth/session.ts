@@ -21,12 +21,17 @@ export function setRefreshTokenCookie(res: NextResponse, token: string, maxAgeSe
     httpOnly: true,
     secure: isProduction,
     sameSite: 'lax',
-    path: '/api/auth',
+    // Must be '/' (not just '/api/auth'): the edge proxy reads this cookie on
+    // every /app/* request to decide whether to redirect to /login, and a
+    // narrower path would make the browser withhold it there, forcing a
+    // login redirect every time the 15-minute access token expires even
+    // though the refresh token is still good for 30 days.
+    path: '/',
     maxAge: maxAgeSeconds,
   });
 }
 
 export function clearAuthCookies(res: NextResponse) {
   res.cookies.set(ACCESS_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
-  res.cookies.set(REFRESH_TOKEN_COOKIE, '', { path: '/api/auth', maxAge: 0 });
+  res.cookies.set(REFRESH_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
 }
