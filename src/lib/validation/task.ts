@@ -1,7 +1,12 @@
 import { z } from 'zod';
+import { isValidRecurrenceRule } from '@/lib/recurrence';
 
 export const taskPrioritySchema = z.enum(['none', 'low', 'medium', 'high']);
 export const taskStatusSchema = z.enum(['active', 'completed']);
+
+const recurrenceRuleSchema = z
+  .string()
+  .refine(isValidRecurrenceRule, { message: 'Invalid recurrence rule' });
 
 export const createTaskSchema = z.object({
   listId: z.uuid(),
@@ -9,6 +14,7 @@ export const createTaskSchema = z.object({
   description: z.string().max(10_000).optional(),
   priority: taskPrioritySchema.optional(),
   dueDate: z.iso.datetime().optional(),
+  recurrenceRule: recurrenceRuleSchema.optional(),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
@@ -22,6 +28,7 @@ export const updateTaskSchema = z
     priority: taskPrioritySchema.optional(),
     dueDate: z.iso.datetime().nullable().optional(),
     sortOrder: z.number().int().optional(),
+    recurrenceRule: recurrenceRuleSchema.nullable().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',

@@ -4,11 +4,16 @@ import { useState } from 'react';
 import type { Task } from '@/lib/repositories/taskRepository';
 import type { UpdateTaskInput } from '@/lib/validation/task';
 import { PRIORITY_LABELS, PRIORITY_ORDER } from './priority';
+import { SubtaskList } from './SubtaskList';
+import { RecurrencePicker, type RecurrenceFreqOption } from './RecurrencePicker';
+import { ReminderList } from './ReminderList';
+import { AttachmentList } from './AttachmentList';
 
 interface TaskDetailPanelProps {
   task: Task;
   onClose: () => void;
   onSave: (taskId: string, input: UpdateTaskInput) => Promise<void>;
+  onSubtasksChanged?: () => void;
 }
 
 function toDateInputValue(date: Date | string | null): string {
@@ -16,11 +21,26 @@ function toDateInputValue(date: Date | string | null): string {
   return new Date(date).toISOString().slice(0, 10);
 }
 
-export function TaskDetailPanel({ task, onClose, onSave }: TaskDetailPanelProps) {
+function parseRule(rule: string | null): { freq: RecurrenceFreqOption; interval: number } {
+  if (!rule) return { freq: '', interval: 1 };
+  const match = /^FREQ=(DAILY|WEEKLY|MONTHLY|YEARLY)(;INTERVAL=(\d+))?$/.exec(rule);
+  if (!match) return { freq: '', interval: 1 };
+  return { freq: match[1] as RecurrenceFreqOption, interval: match[3] ? Number(match[3]) : 1 };
+}
+
+function buildRule(freq: RecurrenceFreqOption, interval: number): string | null {
+  if (!freq) return null;
+  return interval > 1 ? `FREQ=${freq};INTERVAL=${interval}` : `FREQ=${freq}`;
+}
+
+export function TaskDetailPanel({ task, onClose, onSave, onSubtasksChanged }: TaskDetailPanelProps) {
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? '');
   const [priority, setPriority] = useState(task.priority);
   const [dueDate, setDueDate] = useState(toDateInputValue(task.due_date));
+  const initialRule = parseRule(task.recurrence_rule);
+  const [recurrenceFreq, setRecurrenceFreq] = useState<RecurrenceFreqOption>(initialRule.freq);
+  const [recurrenceInterval, setRecurrenceInterval] = useState(initialRule.interval);
   const [saving, setSaving] = useState(false);
 
   async function handleSave() {
@@ -31,6 +51,7 @@ export function TaskDetailPanel({ task, onClose, onSave }: TaskDetailPanelProps)
         description: description.trim() === '' ? null : description,
         priority,
         dueDate: dueDate ? new Date(dueDate).toISOString() : null,
+        recurrenceRule: buildRule(recurrenceFreq, recurrenceInterval),
       });
     } finally {
       setSaving(false);
@@ -39,7 +60,7 @@ export function TaskDetailPanel({ task, onClose, onSave }: TaskDetailPanelProps)
 
   return (
     <div
-      className="w-80 shrink-0 border-l p-4"
+      className="w-80 shrink-0 overflow-y-auto border-l p-4"
       style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
     >
       <div className="mb-4 flex items-center justify-between">
@@ -49,7 +70,7 @@ export function TaskDetailPanel({ task, onClose, onSave }: TaskDetailPanelProps)
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-4">
         <input
           type="text"
           value={title}
@@ -62,7 +83,7 @@ export function TaskDetailPanel({ task, onClose, onSave }: TaskDetailPanelProps)
           placeholder="Description"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          rows={5}
+          rows={4}
           className="w-full rounded-md border px-3 py-2 text-sm"
           style={{ borderColor: 'var(--border)' }}
         />
@@ -98,6 +119,15 @@ export function TaskDetailPanel({ task, onClose, onSave }: TaskDetailPanelProps)
           />
         </div>
 
+        <RecurrencePicker
+          freq={recurrenceFreq}
+          interval={recurrenceInterval}
+          onChange={(freq, interval) => {
+            setRecurrenceFreq(freq);
+            setRecurrenceInterval(interval);
+          }}
+        />
+
         <button
           type="button"
           onClick={handleSave}
@@ -107,6 +137,18 @@ export function TaskDetailPanel({ task, onClose, onSave }: TaskDetailPanelProps)
         >
           {saving ? 'Saving…' : 'Save'}
         </button>
+
+        <hr style={{ borderColor: 'var(--border)' }} />
+
+        <SubtaskList taskId={task.id} onChange={onSubtasksChanged} />
+
+        <hr style={{ borderColor: 'var(--border)' }} />
+
+        <ReminderList taskId={task.id} />
+
+        <hr style={{ borderColor: 'var(--border)' }} />
+
+        <AttachmentList taskId={task.id} />
       </div>
     </div>
   );

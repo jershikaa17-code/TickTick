@@ -15,7 +15,26 @@ export interface Task {
   sort_order: number;
   created_at: Date;
   updated_at: Date;
+  recurrence_rule: string | null;
+  recurrence_parent_id: string | null;
+  subtask_count?: number;
+  completed_subtask_count?: number;
 }
+
+const SUBTASK_COUNTS_JOIN = `
+  LEFT JOIN LATERAL (
+    SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE is_completed) AS completed
+    FROM subtasks WHERE subtasks.task_id = t.id
+  ) subtask_counts ON true
+`;
+
+const TASK_WITH_COUNTS_SELECT = `
+  SELECT t.*,
+    COALESCE(subtask_counts.total, 0)::int AS subtask_count,
+    COALESCE(subtask_counts.completed, 0)::int AS completed_subtask_count
+  FROM tasks t
+  ${SUBTASK_COUNTS_JOIN}
+`;
 
 // Whitelisted so a user-controlled sortBy value can never be interpolated
 // into raw SQL as anything other than one of these known-safe column names.
@@ -29,8 +48,8 @@ const SORT_COLUMNS: Record<ListTasksQuery['sortBy'], string> = {
 
 export async function createTask(userId: string, input: CreateTaskInput): Promise<Task> {
   const result = await query<Task>(
-    `INSERT INTO tasks (user_id, list_id, title, description, priority, due_date)
-     VALUES ($1, $2, $3, $4, $5::task_priority, $6)
+    `INSERT INTO tasks (user_id, list_id, title, description, priority, due_date, recurrence_rule)
+     VALUES ($1, $2, $3, $4, $5::task_priority, $6, $7)
      RETURNING *`,
     [
       userId,
@@ -39,16 +58,47 @@ export async function createTask(userId: string, input: CreateTaskInput): Promis
       input.description ?? null,
       input.priority ?? 'none',
       input.dueDate ?? null,
+      input.recurrenceRule ?? null,
+    ],
+  );
+  return result.rows[0];
+}
+
+/**
+ * Inserts the next occurrence of a completed recurring task. The new row
+ * starts active with no completed_at, and recurrence_parent_id points at
+ * the root of the series (the original task, or its own parent if this
+ * occurrence was itself already a generated one) so the whole series can
+ * be queried together.
+ */
+export async function createNextRecurrence(
+  completedTask: Task,
+  nextDueDate: Date,
+): Promise<Task> {
+  const seriesRootId = completedTask.recurrence_parent_id ?? completedTask.id;
+  const result = await query<Task>(
+    `INSERT INTO tasks (user_id, list_id, title, description, priority, due_date, recurrence_rule, recurrence_parent_id)
+     VALUES ($1, $2, $3, $4, $5::task_priority, $6, $7, $8)
+     RETURNING *`,
+    [
+      completedTask.user_id,
+      completedTask.list_id,
+      completedTask.title,
+      completedTask.description,
+      completedTask.priority,
+      nextDueDate.toISOString(),
+      completedTask.recurrence_rule,
+      seriesRootId,
     ],
   );
   return result.rows[0];
 }
 
 export async function findTaskById(userId: string, taskId: string): Promise<Task | null> {
-  const result = await query<Task>('SELECT * FROM tasks WHERE id = $1 AND user_id = $2', [
-    taskId,
-    userId,
-  ]);
+  const result = await query<Task>(
+    `${TASK_WITH_COUNTS_SELECT} WHERE t.id = $1 AND t.user_id = $2`,
+    [taskId, userId],
+  );
   return result.rows[0] ?? null;
 }
 
@@ -88,7 +138,7 @@ export async function listTasks(
   filters: ListTasksQuery,
   now: Date = new Date(),
 ): Promise<{ tasks: Task[]; total: number }> {
-  const conditions: string[] = ['user_id = $1'];
+  const conditions: string[] = ['t.user_id = $1'];
   const params: unknown[] = [userId];
   const { status, dueBefore, dueAfter } = resolveSmartView(filters, now);
 
@@ -97,20 +147,22 @@ export async function listTasks(
     conditions.push(sql.replace('?', `$${params.length}`));
   }
 
-  if (filters.listId) addCondition('list_id = ?', filters.listId);
-  if (status) addCondition('status = ?', status);
-  if (filters.priority) addCondition('priority = ?', filters.priority);
-  if (dueBefore) addCondition('due_date < ?', dueBefore);
-  if (dueAfter) addCondition('due_date >= ?', dueAfter);
+  if (filters.listId) addCondition('t.list_id = ?', filters.listId);
+  if (status) addCondition('t.status = ?', status);
+  if (filters.priority) addCondition('t.priority = ?', filters.priority);
+  if (dueBefore) addCondition('t.due_date < ?', dueBefore);
+  if (dueAfter) addCondition('t.due_date >= ?', dueAfter);
   if (filters.search) {
     params.push(`%${filters.search}%`, `%${filters.search}%`);
-    conditions.push(`(title ILIKE $${params.length - 1} OR description ILIKE $${params.length})`);
+    conditions.push(
+      `(t.title ILIKE $${params.length - 1} OR t.description ILIKE $${params.length})`,
+    );
   }
 
   if (filters.tag) {
     params.push(filters.tag);
     conditions.push(
-      `id IN (SELECT task_id FROM task_tags tt JOIN tags t ON t.id = tt.tag_id WHERE t.name = $${params.length})`,
+      `t.id IN (SELECT task_id FROM task_tags tt JOIN tags tg ON tg.id = tt.tag_id WHERE tg.name = $${params.length})`,
     );
   }
 
@@ -120,15 +172,15 @@ export async function listTasks(
   const offset = (filters.page - 1) * filters.pageSize;
 
   const countResult = await query<{ count: string }>(
-    `SELECT COUNT(*) FROM tasks WHERE ${whereClause}`,
+    `SELECT COUNT(*) FROM tasks t WHERE ${whereClause}`,
     params,
   );
 
   const dataParams = [...params, filters.pageSize, offset];
   const tasksResult = await query<Task>(
-    `SELECT * FROM tasks
+    `${TASK_WITH_COUNTS_SELECT}
      WHERE ${whereClause}
-     ORDER BY ${sortColumn} ${sortDir} NULLS LAST, id ASC
+     ORDER BY t.${sortColumn} ${sortDir} NULLS LAST, t.id ASC
      LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
     dataParams,
   );
@@ -155,6 +207,7 @@ export async function updateTask(
   if (input.priority !== undefined) set('priority', input.priority, 'task_priority');
   if (input.dueDate !== undefined) set('due_date', input.dueDate);
   if (input.sortOrder !== undefined) set('sort_order', input.sortOrder);
+  if (input.recurrenceRule !== undefined) set('recurrence_rule', input.recurrenceRule);
 
   if (input.status !== undefined) {
     set('status', input.status, 'task_status');

@@ -37,7 +37,7 @@ export function TaskListView({ title, view, listId, tag }: TaskListViewProps) {
     return params.toString();
   }, [view, priority, listId, tag, sortBy, sortDir]);
 
-  const { tasks, loading, error, addTask, updateTask, removeTask } = useTasks(queryString);
+  const { tasks, loading, error, addTask, updateTask, removeTask, refetch } = useTasks(queryString);
   const { defaultListId } = useLists();
   const targetListId = listId ?? defaultListId;
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
@@ -98,6 +98,7 @@ export function TaskListView({ title, view, listId, tag }: TaskListViewProps) {
           task={selectedTask}
           onClose={() => setSelectedTaskId(null)}
           onSave={updateTask}
+          onSubtasksChanged={refetch}
         />
       )}
     </div>

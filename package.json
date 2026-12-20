@@ -12,6 +12,7 @@
     "migrate:down": "dotenv run -f .env -- node-pg-migrate down",
     "migrate:create": "node-pg-migrate create",
     "db:seed": "dotenv run -f .env -- tsx scripts/seed.ts",
+    "worker:reminders": "dotenv run -f .env -- tsx scripts/reminderWorker.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integration": "dotenv run -f .env -- vitest run --config vitest.integration.config.ts",

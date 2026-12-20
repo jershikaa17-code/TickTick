@@ -41,6 +41,18 @@ export function TaskItem({ task, onToggleComplete, onSelect, onDelete }: TaskIte
         {task.title}
       </button>
 
+      {!!task.subtask_count && (
+        <span className="shrink-0 text-xs" style={{ color: 'var(--foreground-muted)' }}>
+          {task.completed_subtask_count}/{task.subtask_count}
+        </span>
+      )}
+
+      {task.recurrence_rule && (
+        <span className="shrink-0 text-xs" style={{ color: 'var(--foreground-muted)' }} title={task.recurrence_rule}>
+          🔁
+        </span>
+      )}
+
       {task.due_date && (
         <span className="shrink-0 text-xs" style={{ color: 'var(--foreground-muted)' }}>
           {new Date(task.due_date).toLocaleDateString()}

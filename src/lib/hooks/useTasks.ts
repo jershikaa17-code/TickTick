@@ -47,6 +47,8 @@ export function useTasks(queryString = '') {
       priority: input.priority ?? 'none',
       due_date: input.dueDate ? new Date(input.dueDate) : null,
       completed_at: null,
+      recurrence_rule: input.recurrenceRule ?? null,
+      recurrence_parent_id: null,
       sort_order: 0,
       created_at: new Date(),
       updated_at: new Date(),
@@ -72,11 +74,14 @@ export function useTasks(queryString = '') {
     );
 
     try {
-      const { task } = await apiFetch<{ task: Task }>(`/api/tasks/${taskId}`, {
-        method: 'PATCH',
-        body: JSON.stringify(input),
+      const { task, nextOccurrence } = await apiFetch<{ task: Task; nextOccurrence?: Task }>(
+        `/api/tasks/${taskId}`,
+        { method: 'PATCH', body: JSON.stringify(input) },
+      );
+      setTasks((current) => {
+        const updated = current.map((t) => (t.id === taskId ? task : t));
+        return nextOccurrence ? [nextOccurrence, ...updated] : updated;
       });
-      setTasks((current) => current.map((t) => (t.id === taskId ? task : t)));
     } catch (err) {
       setTasks(previousTasks);
       throw err;

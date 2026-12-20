@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local attachment storage (dev fallback, see src/lib/storage.ts)
+/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
@@ -47,6 +50,3 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 /blob-report/
-
-
-.vercel
