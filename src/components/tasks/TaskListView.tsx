@@ -59,8 +59,8 @@ export function TaskListView({ title, view, listId, tag }: TaskListViewProps) {
 
   return (
     <div className="flex h-full">
-      <div className="flex-1 min-w-0">
-        <h1 className="mb-4 text-xl font-semibold">{title}</h1>
+      <div className="min-w-0 flex-1 max-w-2xl">
+        <h1 className="mb-3 text-lg font-bold">{title}</h1>
         {view !== 'completed' && <AddTaskInput onAdd={handleAdd} />}
         <TaskFilterBar
           priority={priority}
@@ -76,10 +76,12 @@ export function TaskListView({ title, view, listId, tag }: TaskListViewProps) {
         {loading && <p style={{ color: 'var(--foreground-muted)' }}>Loading…</p>}
         {error && <p style={{ color: 'var(--color-danger)' }}>{error}</p>}
         {!loading && !error && tasks.length === 0 && (
-          <p style={{ color: 'var(--foreground-muted)' }}>No tasks yet.</p>
+          <p className="px-2 py-1 text-sm" style={{ color: 'var(--foreground-muted)' }}>
+            No tasks
+          </p>
         )}
 
-        <div className="space-y-2">
+        <div>
           {tasks.map((task) => (
             <TaskItem
               key={task.id}

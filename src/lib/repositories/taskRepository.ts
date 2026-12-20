@@ -1,5 +1,10 @@
 import { query } from '@/lib/db';
-import type { CreateTaskInput, ListTasksQuery, UpdateTaskInput } from '@/lib/validation/task';
+import type {
+  CreateTaskInput,
+  ListTasksQuery,
+  UpdateTaskInput,
+  RescheduleTaskInput,
+} from '@/lib/validation/task';
 import { todayRange, tomorrowRange, upcomingRange } from '@/lib/dateRanges';
 
 export interface Task {
@@ -17,6 +22,9 @@ export interface Task {
   updated_at: Date;
   recurrence_rule: string | null;
   recurrence_parent_id: string | null;
+  scheduled_start: Date | null;
+  scheduled_end: Date | null;
+  is_all_day: boolean;
   subtask_count?: number;
   completed_subtask_count?: number;
 }
@@ -216,6 +224,65 @@ export async function updateTask(
 
   if (sets.length === 0) {
     return findTaskById(userId, taskId);
+  }
+
+  params.push(taskId, userId);
+  const result = await query<Task>(
+    `UPDATE tasks SET ${sets.join(', ')}
+     WHERE id = $${params.length - 1} AND user_id = $${params.length}
+     RETURNING *`,
+    params,
+  );
+  return result.rows[0] ?? null;
+}
+
+/**
+ * Tasks whose scheduled block overlaps [start, end), for calendar rendering.
+ * An all-day task is matched by due_date instead of scheduled_start/end
+ * since it has no specific time range.
+ */
+export async function findTasksInRange(userId: string, start: Date, end: Date): Promise<Task[]> {
+  const result = await query<Task>(
+    `${TASK_WITH_COUNTS_SELECT}
+     WHERE t.user_id = $1
+       AND (
+         (t.scheduled_start IS NOT NULL AND t.scheduled_start < $3 AND COALESCE(t.scheduled_end, t.scheduled_start) >= $2)
+         OR (t.is_all_day AND t.due_date >= $2 AND t.due_date < $3)
+       )
+     ORDER BY t.is_all_day DESC, t.scheduled_start NULLS LAST, t.due_date NULLS LAST`,
+    [userId, start.toISOString(), end.toISOString()],
+  );
+  return result.rows;
+}
+
+export async function findAllScheduledTasks(userId: string): Promise<Task[]> {
+  const result = await query<Task>(
+    `${TASK_WITH_COUNTS_SELECT}
+     WHERE t.user_id = $1 AND (t.scheduled_start IS NOT NULL OR t.due_date IS NOT NULL)
+     ORDER BY COALESCE(t.scheduled_start, t.due_date)`,
+    [userId],
+  );
+  return result.rows;
+}
+
+export async function rescheduleTask(
+  userId: string,
+  taskId: string,
+  input: RescheduleTaskInput,
+): Promise<Task | null> {
+  const sets: string[] = ['scheduled_start = $1', 'scheduled_end = $2'];
+  const params: unknown[] = [input.scheduledStart, input.scheduledEnd];
+
+  if (input.isAllDay !== undefined) {
+    params.push(input.isAllDay);
+    sets.push(`is_all_day = $${params.length}`);
+  }
+
+  // Keep due_date in sync so smart lists (Today/Tomorrow/Upcoming) reflect
+  // a calendar reschedule without the user having to edit it separately.
+  if (input.scheduledStart) {
+    params.push(input.scheduledStart);
+    sets.push(`due_date = $${params.length}`);
   }
 
   params.push(taskId, userId);

@@ -21,14 +21,14 @@ export function AddTaskInput({ onAdd }: { onAdd: (title: string) => Promise<void
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mb-3">
+    <form onSubmit={handleSubmit} className="mb-2">
       <input
         type="text"
-        placeholder="+ Add a task"
+        placeholder="+ Add task"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        className="w-full rounded-md border px-3 py-2 text-sm"
-        style={{ borderColor: 'var(--border)' }}
+        className="w-full rounded-md px-3 py-2.5 text-[13px] outline-none"
+        style={{ background: 'var(--surface)' }}
       />
     </form>
   );

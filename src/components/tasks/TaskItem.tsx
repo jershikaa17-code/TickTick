@@ -12,27 +12,30 @@ interface TaskItemProps {
 
 export function TaskItem({ task, onToggleComplete, onSelect, onDelete }: TaskItemProps) {
   const isCompleted = task.status === 'completed';
+  const priorityColor = PRIORITY_COLORS[task.priority];
+  const hasPriority = task.priority !== 'none';
 
   return (
     <div
-      className="group flex items-center gap-3 rounded-md border px-3 py-2"
-      style={{ borderColor: 'var(--border)' }}
+      className="group flex items-center gap-2.5 rounded-md px-2 py-2 hover:bg-[var(--surface-hover)]"
     >
       <button
         type="button"
         aria-label={isCompleted ? 'Mark as active' : 'Mark as complete'}
         onClick={() => onToggleComplete(task)}
-        className="h-4 w-4 shrink-0 rounded-full border-2"
+        className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[4px] border-2 text-[11px] leading-none text-white"
         style={{
-          borderColor: PRIORITY_COLORS[task.priority],
-          background: isCompleted ? PRIORITY_COLORS[task.priority] : 'transparent',
+          borderColor: hasPriority ? priorityColor : 'var(--foreground-muted)',
+          background: isCompleted ? priorityColor : 'transparent',
         }}
-      />
+      >
+        {isCompleted ? '✓' : ''}
+      </button>
 
       <button
         type="button"
         onClick={() => onSelect(task)}
-        className="flex-1 truncate text-left text-sm"
+        className="flex-1 truncate text-left text-[13px]"
         style={{
           textDecoration: isCompleted ? 'line-through' : 'none',
           color: isCompleted ? 'var(--foreground-muted)' : 'var(--foreground)',
@@ -48,7 +51,11 @@ export function TaskItem({ task, onToggleComplete, onSelect, onDelete }: TaskIte
       )}
 
       {task.recurrence_rule && (
-        <span className="shrink-0 text-xs" style={{ color: 'var(--foreground-muted)' }} title={task.recurrence_rule}>
+        <span
+          className="shrink-0 text-xs"
+          style={{ color: 'var(--foreground-muted)' }}
+          title={task.recurrence_rule}
+        >
           🔁
         </span>
       )}

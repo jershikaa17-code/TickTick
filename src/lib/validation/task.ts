@@ -36,6 +36,33 @@ export const updateTaskSchema = z
 
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 
+export const rescheduleTaskSchema = z
+  .object({
+    scheduledStart: z.iso.datetime().nullable(),
+    scheduledEnd: z.iso.datetime().nullable(),
+    isAllDay: z.boolean().optional(),
+  })
+  .refine(
+    (data) =>
+      !data.scheduledStart ||
+      !data.scheduledEnd ||
+      new Date(data.scheduledEnd) >= new Date(data.scheduledStart),
+    { message: 'scheduledEnd must not be before scheduledStart' },
+  );
+
+export type RescheduleTaskInput = z.infer<typeof rescheduleTaskSchema>;
+
+export const calendarRangeQuerySchema = z
+  .object({
+    start: z.iso.datetime(),
+    end: z.iso.datetime(),
+  })
+  .refine((data) => new Date(data.end) > new Date(data.start), {
+    message: 'end must be after start',
+  });
+
+export type CalendarRangeQuery = z.infer<typeof calendarRangeQuerySchema>;
+
 const SORT_FIELDS = ['created_at', 'due_date', 'priority', 'sort_order', 'title'] as const;
 
 export const smartViewSchema = z.enum(['today', 'tomorrow', 'upcoming', 'all', 'completed']);

@@ -29,12 +29,12 @@ export function TaskFilterBar({
   onSortChange,
 }: TaskFilterBarProps) {
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
+    <div className="mb-2 flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--foreground-muted)' }}>
       <select
         value={priority}
         onChange={(e) => onPriorityChange(e.target.value as Task['priority'] | '')}
-        className="rounded-md border px-2 py-1"
-        style={{ borderColor: 'var(--border)' }}
+        className="rounded-md px-2 py-1 outline-none"
+        style={{ background: 'var(--surface)' }}
         aria-label="Filter by priority"
       >
         <option value="">All priorities</option>
@@ -48,8 +48,8 @@ export function TaskFilterBar({
       <select
         value={sortBy}
         onChange={(e) => onSortChange(e.target.value as SortBy, sortDir)}
-        className="rounded-md border px-2 py-1"
-        style={{ borderColor: 'var(--border)' }}
+        className="rounded-md px-2 py-1 outline-none"
+        style={{ background: 'var(--surface)' }}
         aria-label="Sort by"
       >
         {SORT_OPTIONS.map((opt) => (
@@ -62,11 +62,11 @@ export function TaskFilterBar({
       <button
         type="button"
         onClick={() => onSortChange(sortBy, sortDir === 'asc' ? 'desc' : 'asc')}
-        className="rounded-md border px-2 py-1"
-        style={{ borderColor: 'var(--border)' }}
+        className="rounded-md px-2 py-1"
+        style={{ background: 'var(--surface)' }}
         aria-label="Toggle sort direction"
       >
-        {sortDir === 'asc' ? '↑ Asc' : '↓ Desc'}
+        {sortDir === 'asc' ? '↑' : '↓'}
       </button>
     </div>
   );

@@ -81,19 +81,25 @@ describe('POST /api/auth/login', () => {
     expect(res.status).toBe(401);
   });
 
-  it('locks out after too many failed attempts', async () => {
-    await registerUser('erin@example.com');
+  it(
+    'locks out after too many failed attempts',
+    async () => {
+      await registerUser('erin@example.com');
 
-    let lastStatus = 0;
-    for (let i = 0; i < 6; i += 1) {
-      const res = await login(
-        jsonRequest('/api/auth/login', { email: 'erin@example.com', password: 'wrong-password' }),
-      );
-      lastStatus = res.status;
-    }
+      let lastStatus = 0;
+      for (let i = 0; i < 6; i += 1) {
+        const res = await login(
+          jsonRequest('/api/auth/login', { email: 'erin@example.com', password: 'wrong-password' }),
+        );
+        lastStatus = res.status;
+      }
 
-    expect(lastStatus).toBe(429);
-  });
+      expect(lastStatus).toBe(429);
+    },
+    // 6 sequential bcrypt comparisons (12 salt rounds each) can legitimately
+    // take longer than the default 5s timeout under load.
+    15_000,
+  );
 });
 
 describe('GET /api/auth/me', () => {
