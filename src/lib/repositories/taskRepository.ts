@@ -1,5 +1,6 @@
 import { query } from '@/lib/db';
 import type { CreateTaskInput, ListTasksQuery, UpdateTaskInput } from '@/lib/validation/task';
+import { todayRange, tomorrowRange, upcomingRange } from '@/lib/dateRanges';
 
 export interface Task {
   id: string;
@@ -51,12 +52,45 @@ export async function findTaskById(userId: string, taskId: string): Promise<Task
   return result.rows[0] ?? null;
 }
 
+/**
+ * Smart-list "view" values translate to concrete date-range/status filters.
+ * An explicit dueBefore/dueAfter/status in the query always wins over the
+ * view's derived value, so a view can still be narrowed further by the UI.
+ */
+function resolveSmartView(
+  filters: ListTasksQuery,
+  now: Date,
+): Pick<ListTasksQuery, 'status' | 'dueBefore' | 'dueAfter'> {
+  if (!filters.view || filters.view === 'all') {
+    return { status: filters.status, dueBefore: filters.dueBefore, dueAfter: filters.dueAfter };
+  }
+
+  if (filters.view === 'completed') {
+    return { status: 'completed', dueBefore: filters.dueBefore, dueAfter: filters.dueAfter };
+  }
+
+  const range =
+    filters.view === 'today'
+      ? todayRange(now, filters.tzOffsetMinutes)
+      : filters.view === 'tomorrow'
+        ? tomorrowRange(now, filters.tzOffsetMinutes)
+        : upcomingRange(now, filters.tzOffsetMinutes, filters.upcomingDays);
+
+  return {
+    status: filters.status,
+    dueAfter: filters.dueAfter ?? range.start.toISOString(),
+    dueBefore: filters.dueBefore ?? range.end.toISOString(),
+  };
+}
+
 export async function listTasks(
   userId: string,
   filters: ListTasksQuery,
+  now: Date = new Date(),
 ): Promise<{ tasks: Task[]; total: number }> {
   const conditions: string[] = ['user_id = $1'];
   const params: unknown[] = [userId];
+  const { status, dueBefore, dueAfter } = resolveSmartView(filters, now);
 
   function addCondition(sql: string, value: unknown) {
     params.push(value);
@@ -64,16 +98,21 @@ export async function listTasks(
   }
 
   if (filters.listId) addCondition('list_id = ?', filters.listId);
-  if (filters.status) addCondition('status = ?', filters.status);
+  if (status) addCondition('status = ?', status);
   if (filters.priority) addCondition('priority = ?', filters.priority);
-  if (filters.dueBefore) addCondition('due_date < ?', filters.dueBefore);
-  if (filters.dueAfter) addCondition('due_date >= ?', filters.dueAfter);
+  if (dueBefore) addCondition('due_date < ?', dueBefore);
+  if (dueAfter) addCondition('due_date >= ?', dueAfter);
   if (filters.search) {
     params.push(`%${filters.search}%`, `%${filters.search}%`);
     conditions.push(`(title ILIKE $${params.length - 1} OR description ILIKE $${params.length})`);
   }
 
-  // Tag filtering is added in Day 4 once the tags/task_tags tables exist.
+  if (filters.tag) {
+    params.push(filters.tag);
+    conditions.push(
+      `id IN (SELECT task_id FROM task_tags tt JOIN tags t ON t.id = tt.tag_id WHERE t.name = $${params.length})`,
+    );
+  }
 
   const whereClause = conditions.join(' AND ');
   const sortColumn = SORT_COLUMNS[filters.sortBy];

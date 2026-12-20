@@ -31,13 +31,20 @@ export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 
 const SORT_FIELDS = ['created_at', 'due_date', 'priority', 'sort_order', 'title'] as const;
 
+export const smartViewSchema = z.enum(['today', 'tomorrow', 'upcoming', 'all', 'completed']);
+export type SmartView = z.infer<typeof smartViewSchema>;
+
 export const listTasksQuerySchema = z.object({
   listId: z.uuid().optional(),
   status: taskStatusSchema.optional(),
   priority: taskPrioritySchema.optional(),
+  tag: z.string().trim().min(1).optional(),
   search: z.string().trim().max(200).optional(),
   dueBefore: z.iso.datetime().optional(),
   dueAfter: z.iso.datetime().optional(),
+  view: smartViewSchema.optional(),
+  tzOffsetMinutes: z.coerce.number().int().min(-840).max(840).default(0),
+  upcomingDays: z.coerce.number().int().min(1).max(365).default(7),
   sortBy: z.enum(SORT_FIELDS).default('sort_order'),
   sortDir: z.enum(['asc', 'desc']).default('asc'),
   page: z.coerce.number().int().min(1).default(1),
