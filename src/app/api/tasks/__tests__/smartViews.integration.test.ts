@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as register } from '@/app/api/auth/register/route';
 import { POST as createTask, GET as listTasks } from '../route';
 import { PATCH as patchTask } from '../[id]/route';
@@ -39,6 +39,10 @@ function authedRequest(path: string, accessToken: string, init?: RequestInit) {
 
 beforeEach(async () => {
   await resetDb();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('smart list views', () => {
@@ -88,6 +92,12 @@ describe('smart list views', () => {
   });
 
   it('respects a non-UTC timezone offset at the boundary', async () => {
+    // Pinned so the route handler's own `new Date()` (not just this test's
+    // fixture dates) lands at a fixed instant — otherwise this test flakes
+    // whenever the suite happens to run near the UTC/IST day boundary.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(Date.UTC(2026, 5, 1, 12, 0)));
+
     const { accessToken, listId } = await registerUser('bob@example.com');
 
     // 23:30 UTC is already the next calendar day in IST (+330 minutes).

@@ -8,6 +8,10 @@ import { apiFetch } from '@/lib/apiClient';
 const NAV_ITEMS = [
   { href: '/app', label: 'Tasks', icon: '☑' },
   { href: '/app/calendar', label: 'Calendar', icon: '🗓' },
+  { href: '/app/matrix', label: 'Eisenhower Matrix', icon: '◱' },
+  { href: '/app/pomodoro', label: 'Pomodoro', icon: '◉' },
+  { href: '/app/habits', label: 'Habit Tracker', icon: '🕐' },
+  { href: '/app/stats', label: 'Statistics', icon: '📊' },
 ];
 
 export function IconRail() {

@@ -1,5 +1,12 @@
 import { Pool, type PoolClient, type QueryResultRow } from 'pg';
+import { types } from 'pg';
 import { env } from './env';
+
+// DATE (oid 1082) defaults to a JS Date at local midnight, which shifts
+// across UTC day boundaries depending on the server's timezone. Keep it as
+// the raw "YYYY-MM-DD" string so date-key comparisons (e.g. habit streaks)
+// are timezone-independent.
+types.setTypeParser(1082, (value: string) => value);
 
 declare global {
   var __pgPool: Pool | undefined;
