@@ -9,6 +9,13 @@ import { patchTask } from '@/lib/taskActions';
 import { ViewHeader } from '@/components/layout/ViewHeader';
 import { IconMatrix } from '@/components/icons';
 
+const QUADRANT_NUMERALS: Record<Quadrant, string> = {
+  'urgent-important': 'I',
+  'not-urgent-important': 'II',
+  'urgent-unimportant': 'III',
+  'not-urgent-unimportant': 'IV',
+};
+
 export function EisenhowerMatrixView() {
   const { tasks, loading, updateTask, refetch } = useTasks('status=active');
   const [draggingId, setDraggingId] = useState<string | null>(null);
@@ -54,7 +61,12 @@ export function EisenhowerMatrixView() {
                 onDrop={() => handleDrop(q.key)}
               >
                 <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold" style={{ color: q.color }}>
-                  <span className="h-2 w-2 rounded-full" style={{ background: q.color }} />
+                  <span
+                    className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold text-white"
+                    style={{ background: q.color }}
+                  >
+                    {QUADRANT_NUMERALS[q.key]}
+                  </span>
                   {q.label}
                 </p>
                 <div className="flex-1 space-y-1 overflow-y-auto">

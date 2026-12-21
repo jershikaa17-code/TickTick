@@ -182,7 +182,7 @@ export function PomodoroView() {
           <StatTile label="Today's Pomo" value={String(stats?.todayCount ?? 0)} />
           <StatTile label="Today's Focus" value={`${todayFocus.h}h ${todayFocus.m}m`} />
           <StatTile label="Total Pomo" value={String(stats?.totalCount ?? 0)} />
-          <StatTile label="Total Focus" value={`${totalFocus.h}h ${totalFocus.m}m`} />
+          <StatTile label="Total Focus Duration" value={`${totalFocus.h}h ${totalFocus.m}m`} />
         </div>
 
         <h2 className="mb-2 mt-5 text-sm font-semibold">Focus Record</h2>

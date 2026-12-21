@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildMonthGrid, buildWeekDays, isSameDay, startOfWeek } from '../calendarDays';
+import {
+  buildMonthGrid,
+  buildRollingWeekEndingOn,
+  buildWeekDays,
+  isSameDay,
+  startOfWeek,
+} from '../calendarDays';
 
 describe('buildMonthGrid', () => {
   it('returns 42 days (6 full weeks)', () => {
@@ -38,6 +44,27 @@ describe('startOfWeek / buildWeekDays', () => {
     expect(days[6].getDay()).toBe(0);
     for (let i = 1; i < 7; i += 1) {
       expect(days[i].getTime() - days[i - 1].getTime()).toBe(24 * 60 * 60 * 1000);
+    }
+  });
+});
+
+describe('buildRollingWeekEndingOn', () => {
+  it('returns 7 consecutive days ending on the given date, regardless of weekday', () => {
+    const wed = new Date(2026, 2, 4); // Wednesday
+    const days = buildRollingWeekEndingOn(wed);
+    expect(days).toHaveLength(7);
+    expect(isSameDay(days[6], wed)).toBe(true);
+    expect(days[0].getDate()).toBe(26); // Feb 26 2026, 6 days before Mar 4
+    for (let i = 1; i < 7; i += 1) {
+      expect(days[i].getTime() - days[i - 1].getTime()).toBe(24 * 60 * 60 * 1000);
+    }
+  });
+
+  it('zeroes out the time component', () => {
+    const days = buildRollingWeekEndingOn(new Date(2026, 2, 4, 15, 30));
+    for (const d of days) {
+      expect(d.getHours()).toBe(0);
+      expect(d.getMinutes()).toBe(0);
     }
   });
 });

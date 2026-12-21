@@ -1,16 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { buildWeekDays, isSameDay } from '@/lib/calendarDays';
+import { buildRollingWeekEndingOn, isSameDay } from '@/lib/calendarDays';
 import { useHabits } from '@/lib/hooks/useHabits';
-import { useCalendarSettings } from '@/lib/hooks/useCalendarSettings';
 import { computeCurrentStreak } from '@/lib/habitStreak';
 import { ViewHeader } from '@/components/layout/ViewHeader';
 import { IconClock, IconMore, IconX, IconPlus } from '@/components/icons';
 
+const DAY_COLUMN_WIDTH = 64;
+const DAY_COLUMN_GAP = 8;
+
 export function HabitTrackerView() {
-  const { settings } = useCalendarSettings();
-  const weekDays = buildWeekDays(new Date(), settings.weekStartsOn);
+  const weekDays = buildRollingWeekEndingOn(new Date());
   const { habits, loading, isCheckedIn, toggleCheckin, createHabit, deleteHabit } = useHabits(weekDays);
   const [showForm, setShowForm] = useState(false);
   const [newName, setNewName] = useState('');
@@ -77,21 +78,36 @@ export function HabitTrackerView() {
       )}
 
       <div
-        className="mb-2 grid gap-1 text-center text-xs"
-        style={{ gridTemplateColumns: `minmax(160px, 1fr) repeat(7, 40px)`, color: 'var(--foreground-muted)' }}
+        className="mb-2 grid"
+        style={{
+          gridTemplateColumns: `minmax(160px, 1fr) repeat(7, ${DAY_COLUMN_WIDTH}px)`,
+          columnGap: DAY_COLUMN_GAP,
+        }}
       >
         <div />
-        {weekDays.map((day) => (
-          <div key={day.toISOString()}>
-            <div>{day.toLocaleDateString([], { weekday: 'short' })}</div>
+        {weekDays.map((day) => {
+          const today = isSameDay(day, new Date());
+          return (
             <div
-              className="font-semibold"
-              style={{ color: isSameDay(day, today) ? 'var(--color-brand)' : 'var(--foreground)' }}
+              key={day.toISOString()}
+              className="flex flex-col items-center justify-center rounded-lg py-2.5"
+              style={{ background: today ? 'var(--surface-hover)' : undefined }}
             >
-              {day.getDate()}
+              <div
+                className="text-[11px]"
+                style={{ color: today ? 'var(--color-brand)' : 'var(--foreground-muted)' }}
+              >
+                {day.toLocaleDateString([], { weekday: 'short' })}
+              </div>
+              <div
+                className="text-xs font-bold"
+                style={{ color: today ? 'var(--color-brand)' : 'var(--foreground-muted)' }}
+              >
+                {day.getDate()}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {!loading && habits.length === 0 && (
@@ -111,8 +127,11 @@ export function HabitTrackerView() {
           return (
             <div
               key={habit.id}
-              className="group grid items-center gap-1 rounded-md py-2"
-              style={{ gridTemplateColumns: `minmax(160px, 1fr) repeat(7, 40px)` }}
+              className="group grid items-center rounded-md py-2"
+              style={{
+                gridTemplateColumns: `minmax(160px, 1fr) repeat(7, ${DAY_COLUMN_WIDTH}px)`,
+                columnGap: DAY_COLUMN_GAP,
+              }}
             >
               <div className="flex items-center gap-2 pl-1">
                 <span className="text-lg">{habit.icon}</span>

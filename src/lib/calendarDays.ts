@@ -37,6 +37,19 @@ export function buildWeekDays(date: Date, weekStartsOn: 0 | 1): Date[] {
   });
 }
 
+/** Seven consecutive days ending at `date` (inclusive) — e.g. for a trailing
+ * habit-tracker week that always ends on today, rather than a fixed
+ * Sun-Sat/Mon-Sun calendar week. */
+export function buildRollingWeekEndingOn(date: Date): Date[] {
+  const end = new Date(date);
+  end.setHours(0, 0, 0, 0);
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(end);
+    d.setDate(end.getDate() - (6 - i));
+    return d;
+  });
+}
+
 export function isSameDay(a: Date, b: Date): boolean {
   return (
     a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
