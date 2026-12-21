@@ -6,29 +6,29 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { apiFetch } from '@/lib/apiClient';
 import {
-  IconCheckCircle,
-  IconCalendarGrid,
-  IconMatrix,
-  IconTarget,
-  IconClock,
-  IconChartBar,
-  IconSearch,
-  IconSync,
-  IconBell,
-  IconSettings,
-  IconLogout,
+  IconTasksFill,
+  IconCalendarFill,
+  IconMatrixFill,
+  IconFocusFill,
+  IconHabitFill,
+  IconStatsFill,
+  IconSearchFill,
+  IconSyncFill,
+  IconBellFill,
+  IconSettingsFill,
+  IconLogoutFill,
 } from '@/components/icons';
 import { SearchModal } from './SearchModal';
 import { NotificationsPanel } from './NotificationsPanel';
 import { useNotifications } from '@/lib/hooks/useNotifications';
 
 const NAV_ITEMS = [
-  { href: '/app/all', label: 'All Tasks', Icon: IconCheckCircle },
-  { href: '/app/calendar', label: 'Calendar', Icon: IconCalendarGrid },
-  { href: '/app/matrix', label: 'Eisenhower Matrix', Icon: IconMatrix },
-  { href: '/app/pomodoro', label: 'Pomodoro', Icon: IconTarget },
-  { href: '/app/habits', label: 'Habit Tracker', Icon: IconClock },
-  { href: '/app/stats', label: 'Statistics', Icon: IconChartBar },
+  { href: '/app/all', label: 'All Tasks', Icon: IconTasksFill },
+  { href: '/app/calendar', label: 'Calendar', Icon: IconCalendarFill },
+  { href: '/app/matrix', label: 'Eisenhower Matrix', Icon: IconMatrixFill },
+  { href: '/app/pomodoro', label: 'Pomodoro', Icon: IconFocusFill },
+  { href: '/app/habits', label: 'Habit Tracker', Icon: IconHabitFill },
+  { href: '/app/stats', label: 'Statistics', Icon: IconStatsFill },
 ];
 
 export function IconRail() {
@@ -74,14 +74,23 @@ export function IconRail() {
               href={href}
               title={label}
               aria-label={label}
-              className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-[var(--surface-hover)] data-[active=true]:hover:bg-transparent"
-              data-active={active}
-              style={{
-                background: active ? 'var(--color-brand)' : 'transparent',
-                color: active ? '#ffffff' : 'var(--foreground-muted)',
-              }}
+              className="flex h-10 w-10 items-center justify-center rounded-lg"
             >
-              <Icon size={19} strokeWidth={active ? 1.9 : 1.6} />
+              {active ? (
+                <span
+                  className="flex h-7 w-7 items-center justify-center rounded-lg"
+                  style={{ background: 'var(--color-brand)', color: '#ffffff' }}
+                >
+                  <Icon size={22} />
+                </span>
+              ) : (
+                <span
+                  className="flex opacity-40 transition-opacity hover:opacity-60"
+                  style={{ color: 'var(--foreground)' }}
+                >
+                  <Icon size={28} />
+                </span>
+              )}
             </Link>
           );
         })}
@@ -91,10 +100,10 @@ export function IconRail() {
           onClick={() => setSearchOpen(true)}
           title="Search"
           aria-label="Search"
-          className="flex h-9 w-9 items-center justify-center rounded-lg"
-          style={{ color: 'var(--foreground-muted)' }}
+          className="flex h-10 w-10 items-center justify-center rounded-lg opacity-40 transition-opacity hover:opacity-60"
+          style={{ color: 'var(--foreground)' }}
         >
-          <IconSearch size={19} />
+          <IconSearchFill size={28} />
         </button>
       </div>
 
@@ -104,14 +113,14 @@ export function IconRail() {
           onClick={handleSync}
           title="Sync"
           aria-label="Sync"
-          className="flex h-9 w-9 items-center justify-center rounded-lg"
+          className="flex h-10 w-10 items-center justify-center rounded-lg opacity-40 transition-opacity hover:opacity-60"
           style={{
-            color: 'var(--foreground-muted)',
+            color: 'var(--foreground)',
             transform: syncing ? 'rotate(180deg)' : undefined,
             transition: 'transform 0.5s ease',
           }}
         >
-          <IconSync size={18} />
+          <IconSyncFill size={28} />
         </button>
 
         <div className="relative">
@@ -120,10 +129,14 @@ export function IconRail() {
             onClick={() => setNotificationsOpen((open) => !open)}
             title="Notifications"
             aria-label="Notifications"
-            className="relative flex h-9 w-9 items-center justify-center rounded-lg"
-            style={{ color: 'var(--foreground-muted)' }}
+            className="group relative flex h-10 w-10 items-center justify-center rounded-lg"
           >
-            <IconBell size={18} />
+            <span
+              className="flex opacity-40 transition-opacity group-hover:opacity-60"
+              style={{ color: 'var(--foreground)' }}
+            >
+              <IconBellFill size={28} />
+            </span>
             {unreadCount > 0 && (
               <span
                 className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none text-white"
@@ -147,20 +160,20 @@ export function IconRail() {
           href="/app/settings"
           title="Settings"
           aria-label="Settings"
-          className="flex h-9 w-9 items-center justify-center rounded-lg"
-          style={{ color: 'var(--foreground-muted)' }}
+          className="flex h-10 w-10 items-center justify-center rounded-lg opacity-40 transition-opacity hover:opacity-60"
+          style={{ color: 'var(--foreground)' }}
         >
-          <IconSettings size={18} />
+          <IconSettingsFill size={28} />
         </Link>
         <button
           type="button"
           onClick={handleLogout}
           title="Log out"
           aria-label="Log out"
-          className="flex h-9 w-9 items-center justify-center rounded-lg"
-          style={{ color: 'var(--foreground-muted)' }}
+          className="flex h-10 w-10 items-center justify-center rounded-lg opacity-40 transition-opacity hover:opacity-60"
+          style={{ color: 'var(--foreground)' }}
         >
-          <IconLogout size={18} />
+          <IconLogoutFill size={28} />
         </button>
       </div>
 

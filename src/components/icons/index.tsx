@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
 
 export interface IconProps extends SVGProps<SVGSVGElement> {
   size?: number;
@@ -326,6 +326,214 @@ export function IconReminder({ size, ...props }: IconProps) {
       <circle cx="12" cy="13" r="7.5" />
       <path d="M12 9.5V13l2.3 1.4" />
       <path d="M8 3.5 5.5 6M16 3.5 18.5 6" />
+    </svg>
+  );
+}
+
+/**
+ * Generic filled "AI" sparkle glyph (a four-point star + a small companion
+ * star) — the same widely-used convention as Gemini/Copilot/Notion AI icons,
+ * drawn as original path data rather than any one product's specific asset.
+ */
+export function IconSparkle({ size, ...props }: IconProps) {
+  const { style, ...rest } = props;
+  const gradientId = `sparkle-gradient-${useId()}`;
+  return (
+    <svg
+      width={size ?? 18}
+      height={size ?? 18}
+      viewBox="0 0 24 24"
+      fill="none"
+      style={{ flexShrink: 0, ...style }}
+      {...rest}
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9FD8FF" />
+          <stop offset="100%" stopColor="#3A7BFF" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M11 2c0.6 5.5 2.4 7.8 8 9 -5.6 1.2 -7.4 3.5 -8 9 -0.6 -5.5 -2.4 -7.8 -8 -9 5.6 -1.2 7.4 -3.5 8 -9Z"
+        fill={`url(#${gradientId})`}
+      />
+      <path
+        d="M19 2c0.2 1.9 0.8 2.7 2.7 3.1 -1.9 0.4 -2.5 1.2 -2.7 3.1 -0.2 -1.9 -0.8 -2.7 -2.7 -3.1 1.9 -0.4 2.5 -1.2 2.7 -3.1Z"
+        fill={`url(#${gradientId})`}
+      />
+    </svg>
+  );
+}
+
+/*
+ * Filled-silhouette variants used only by the icon rail (IconRail.tsx).
+ * TickTick's own rail renders solid single-color glyphs (not stroke
+ * outlines) at opacity 0.4/0.6/1 depending on state — these are original
+ * path data redrawn to match that rendering convention and general shape
+ * language, not extracted from TickTick's assets.
+ */
+
+function filledBase(size: number | undefined, props: SVGProps<SVGSVGElement>) {
+  const { style, ...rest } = props;
+  return {
+    width: size ?? 28,
+    height: size ?? 28,
+    viewBox: '0 0 24 24',
+    fill: 'currentColor',
+    style: { flexShrink: 0, ...style },
+    ...rest,
+  };
+}
+
+export function IconTasksFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2.4c5.302 0 9.6 4.298 9.6 9.6s-4.298 9.6-9.6 9.6S2.4 17.302 2.4 12 6.698 2.4 12 2.4Zm0 1.8a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6Z"
+      />
+      <path d="M10.2 14.1 8.4 12.3a1 1 0 0 0-1.42 1.41l2.5 2.52a1 1 0 0 0 1.42.01l5.1-5a1 1 0 1 0-1.4-1.43l-4.4 4.3Z" />
+    </svg>
+  );
+}
+
+export function IconCalendarFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <rect x="7" y="2" width="1.8" height="4" rx="0.9" />
+      <rect x="15.2" y="2" width="1.8" height="4" rx="0.9" />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5Zm2 4.3v8.7c0 .28.22.5.5.5h11a.5.5 0 0 0 .5-.5V9.8Z"
+      />
+      <rect x="7.3" y="12" width="2.6" height="2.6" rx="0.6" />
+      <rect x="10.7" y="12" width="2.6" height="2.6" rx="0.6" />
+      <rect x="14.1" y="12" width="2.6" height="2.6" rx="0.6" />
+    </svg>
+  );
+}
+
+export function IconMatrixFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <rect x="3.3" y="3.3" width="8" height="8" rx="2" />
+      <rect x="12.7" y="3.3" width="8" height="8" rx="2" />
+      <rect x="3.3" y="12.7" width="8" height="8" rx="2" />
+      <rect x="12.7" y="12.7" width="8" height="8" rx="2" />
+    </svg>
+  );
+}
+
+export function IconFocusFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2.4c5.302 0 9.6 4.298 9.6 9.6s-4.298 9.6-9.6 9.6S2.4 17.302 2.4 12 6.698 2.4 12 2.4Zm0 1.9a7.7 7.7 0 1 0 0 15.4 7.7 7.7 0 0 0 0-15.4Z"
+      />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 7.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8Zm0 2.2a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4Z"
+      />
+      <circle cx="12" cy="12" r="1.5" />
+    </svg>
+  );
+}
+
+export function IconHabitFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 2.4c5.302 0 9.6 4.298 9.6 9.6s-4.298 9.6-9.6 9.6S2.4 17.302 2.4 12 6.698 2.4 12 2.4Zm0 1.8a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6Z"
+      />
+      <path d="M11 7a1 1 0 0 1 2 0v4.6l3 1.8a1 1 0 1 1-1.02 1.72l-3.48-2.1a1 1 0 0 1-.5-.87Z" />
+    </svg>
+  );
+}
+
+export function IconStatsFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <rect x="4" y="12" width="3.6" height="9" rx="1" />
+      <rect x="10.2" y="6.5" width="3.6" height="14.5" rx="1" />
+      <rect x="16.4" y="9.5" width="3.6" height="11.5" rx="1" />
+    </svg>
+  );
+}
+
+export function IconSearchFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M11 3.8a7.2 7.2 0 1 1 0 14.4 7.2 7.2 0 0 1 0-14.4Zm0 2a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4Z"
+      />
+      <rect
+        x="15.3"
+        y="16.1"
+        width="2"
+        height="6.2"
+        rx="1"
+        transform="rotate(-45 15.3 16.1)"
+      />
+    </svg>
+  );
+}
+
+export function IconSyncFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 3.6a8.4 8.4 0 0 1 7.6 4.82 1 1 0 1 1-1.81.84A6.4 6.4 0 0 0 12 5.6V8a1 1 0 0 1-1.63.78L6.87 5.9a1 1 0 0 1 0-1.56l3.5-2.9A1 1 0 0 1 12 2.26Z"
+      />
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M12 20.4a8.4 8.4 0 0 1-7.6-4.82 1 1 0 1 1 1.81-.84A6.4 6.4 0 0 0 12 18.4V16a1 1 0 0 1 1.63-.78l3.5 2.88a1 1 0 0 1 0 1.56l-3.5 2.9a1 1 0 0 1-1.63-.78Z"
+      />
+    </svg>
+  );
+}
+
+export function IconBellFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path d="M12 2a1 1 0 0 1 1 1v.6a6.6 6.6 0 0 1 5.6 6.52v3.2l1.46 2.45a1 1 0 0 1-.86 1.51H4.8a1 1 0 0 1-.86-1.51L5.4 13.3v-3.2A6.6 6.6 0 0 1 11 3.6V3a1 1 0 0 1 1-1Z" />
+      <path d="M9.6 19.4h4.8a2.4 2.4 0 0 1-4.8 0Z" />
+    </svg>
+  );
+}
+
+export function IconSettingsFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="m10.6 2.2 2.8 0a1 1 0 0 1 1 .83l.28 1.7a7.5 7.5 0 0 1 1.57.91l1.6-.63a1 1 0 0 1 1.23.42l1.4 2.42a1 1 0 0 1-.24 1.28l-1.35 1.08a7.6 7.6 0 0 1 0 1.78l1.35 1.08a1 1 0 0 1 .24 1.28l-1.4 2.42a1 1 0 0 1-1.23.42l-1.6-.63a7.5 7.5 0 0 1-1.57.91l-.28 1.7a1 1 0 0 1-1 .83h-2.8a1 1 0 0 1-1-.83l-.28-1.7a7.5 7.5 0 0 1-1.57-.91l-1.6.63a1 1 0 0 1-1.23-.42l-1.4-2.42a1 1 0 0 1 .24-1.28l1.35-1.08a7.6 7.6 0 0 1 0-1.78L4.03 8.63a1 1 0 0 1-.24-1.28l1.4-2.42a1 1 0 0 1 1.23-.42l1.6.63a7.5 7.5 0 0 1 1.57-.91l.28-1.7a1 1 0 0 1 1-.83Zm1.4 6.3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"
+      />
+    </svg>
+  );
+}
+
+export function IconLogoutFill({ size, ...props }: IconProps) {
+  return (
+    <svg {...filledBase(size, props)}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M5.5 3A1.5 1.5 0 0 0 4 4.5v15A1.5 1.5 0 0 0 5.5 21H11a1 1 0 0 0 0-2H6V5h5a1 1 0 0 0 0-2Z"
+      />
+      <path d="M15.3 7.3a1 1 0 0 1 1.4 0l4 4a1 1 0 0 1 0 1.4l-4 4a1 1 0 0 1-1.4-1.4l2.29-2.3H10a1 1 0 0 1 0-2h7.6l-2.3-2.3a1 1 0 0 1 0-1.4Z" />
     </svg>
   );
 }

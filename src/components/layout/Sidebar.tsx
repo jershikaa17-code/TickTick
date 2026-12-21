@@ -57,10 +57,13 @@ export function Sidebar() {
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] hover:bg-[var(--surface-hover)]"
-              style={isActive(href) ? { background: 'var(--surface-active)' } : undefined}
+              className="flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-sm hover:bg-[var(--surface-hover)]"
+              style={{
+                color: 'var(--foreground)',
+                background: isActive(href) ? 'var(--surface-active)' : undefined,
+              }}
             >
-              <Icon size={17} style={{ color: 'var(--foreground-muted)' }} />
+              <Icon size={20} style={{ color: 'var(--foreground)' }} />
               {label}
             </Link>
           ))}
