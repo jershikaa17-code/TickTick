@@ -44,6 +44,12 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # tsc needs the ambient route/layout types Next.js normally generates
+      # during `next dev`/`next build`; `next typegen` produces just those
+      # without a full build, so type-checking can run standalone first.
+      - name: Generate Next.js types
+        run: npx next typegen
+
       - name: Type-check
         run: npx tsc --noEmit
 
