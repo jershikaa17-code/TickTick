@@ -2,7 +2,7 @@ import { pool } from '@/lib/db';
 
 export async function resetDb(): Promise<void> {
   await pool.query(
-    'TRUNCATE TABLE refresh_tokens, password_reset_tokens, email_verification_tokens, tasks, lists, users RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE refresh_tokens, password_reset_tokens, email_verification_tokens, billing_webhook_events, tasks, lists, users RESTART IDENTITY CASCADE',
   );
 }
 

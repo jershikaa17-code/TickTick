@@ -15,10 +15,11 @@
     "worker:reminders": "dotenv run -f .env -- tsx scripts/reminderWorker.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "dotenv run -f .env -- vitest run --config vitest.integration.config.ts",
+    "test:integration": "dotenv run -f .env.test -- vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
     "bcryptjs": "^3.0.3",
     "jose": "^6.3.1",
     "next": "16.5.3",
@@ -26,6 +27,7 @@
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "stripe": "^23.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

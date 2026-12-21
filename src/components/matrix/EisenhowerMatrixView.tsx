@@ -6,6 +6,8 @@ import { QUADRANTS, classifyTask, targetFieldsForQuadrant, type Quadrant } from 
 import type { Task } from '@/lib/repositories/taskRepository';
 import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel';
 import { patchTask } from '@/lib/taskActions';
+import { ViewHeader } from '@/components/layout/ViewHeader';
+import { IconMatrix } from '@/components/icons';
 
 export function EisenhowerMatrixView() {
   const { tasks, loading, updateTask, refetch } = useTasks('status=active');
@@ -37,7 +39,7 @@ export function EisenhowerMatrixView() {
   return (
     <div className="flex h-full">
       <div className="flex min-w-0 flex-1 flex-col">
-        <h1 className="mb-3 text-lg font-bold">Eisenhower Matrix</h1>
+        <ViewHeader icon={<IconMatrix size={18} />} title="Eisenhower Matrix" />
 
         {loading ? (
           <p style={{ color: 'var(--foreground-muted)' }}>Loading…</p>

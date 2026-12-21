@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePomodoro } from '@/lib/hooks/usePomodoro';
+import { ViewHeader } from '@/components/layout/ViewHeader';
+import { IconTarget } from '@/components/icons';
 
 const FOCUS_SECONDS = 25 * 60;
 
@@ -74,7 +76,9 @@ export function PomodoroView() {
   const totalFocus = stats ? formatDuration(stats.totalSeconds) : { h: 0, m: 0 };
 
   return (
-    <div className="flex h-full gap-8">
+    <div className="flex h-full flex-col">
+      <ViewHeader icon={<IconTarget size={18} />} title="Pomodoro" />
+      <div className="flex flex-1 gap-8">
       <div className="flex flex-1 flex-col items-center">
         <div className="mb-6 flex rounded-full p-1" style={{ background: 'var(--surface)' }}>
           <button
@@ -196,6 +200,7 @@ export function PomodoroView() {
             ))}
           </ul>
         )}
+      </div>
       </div>
     </div>
   );

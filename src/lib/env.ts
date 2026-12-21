@@ -11,11 +11,16 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   STRIPE_PUBLISHABLE_KEY: z.string().optional(),
+  STRIPE_PRICE_ID: z.string().optional(),
 
   STORAGE_BUCKET: z.string().optional(),
   STORAGE_REGION: z.string().optional(),
   STORAGE_ACCESS_KEY_ID: z.string().optional(),
   STORAGE_SECRET_ACCESS_KEY: z.string().optional(),
+  // Optional: only needed for S3-compatible providers that aren't AWS itself
+  // (Cloudflare R2, MinIO, DigitalOcean Spaces, ...).
+  STORAGE_ENDPOINT: z.string().optional(),
+  STORAGE_FORCE_PATH_STYLE: z.coerce.boolean().default(false),
 
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional(),

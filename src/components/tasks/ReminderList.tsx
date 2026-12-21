@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useReminders } from '@/lib/hooks/useReminders';
+import { IconX } from '@/components/icons';
 
 function toDatetimeLocalValue(date: Date | string): string {
   const d = new Date(date);
@@ -34,9 +35,8 @@ export function ReminderList({ taskId }: { taskId: string }) {
               onClick={() => removeReminder(reminder.id)}
               aria-label="Remove reminder"
               style={{ color: 'var(--color-danger)' }}
-              className="text-xs"
             >
-              ✕
+              <IconX size={13} />
             </button>
           </div>
         ))}

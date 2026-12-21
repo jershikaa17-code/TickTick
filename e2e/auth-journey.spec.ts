@@ -14,7 +14,7 @@ test('a new user can sign up and lands on the authenticated task list', async ({
   await page.getByRole('button', { name: 'Sign up' }).click();
 
   await expect(page).toHaveURL(/\/app/);
-  await expect(page.getByRole('heading', { name: 'All Tasks' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Inbox' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page).toHaveURL(/\/login/);

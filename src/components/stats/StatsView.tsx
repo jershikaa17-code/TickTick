@@ -2,6 +2,8 @@
 
 import { useStats } from '@/lib/hooks/useStats';
 import { CompletionCurveChart } from './CompletionCurveChart';
+import { ViewHeader } from '@/components/layout/ViewHeader';
+import { IconChartBar } from '@/components/icons';
 
 function formatDuration(seconds: number): string {
   const h = Math.floor(seconds / 3600);
@@ -18,7 +20,7 @@ export function StatsView() {
 
   return (
     <div>
-      <h1 className="mb-4 text-lg font-bold">Statistics</h1>
+      <ViewHeader icon={<IconChartBar size={18} />} title="Statistics" />
 
       <div className="mb-4 flex gap-6 rounded-md p-3 text-sm" style={{ background: 'var(--surface)' }}>
         <span>

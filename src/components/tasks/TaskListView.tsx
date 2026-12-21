@@ -11,6 +11,8 @@ import { TaskItem } from './TaskItem';
 import { TaskDetailPanel } from './TaskDetailPanel';
 import { TaskFilterBar, type SortBy } from './TaskFilterBar';
 import { EmptyState } from './EmptyState';
+import { ViewHeader } from '@/components/layout/ViewHeader';
+import type { ReactNode } from 'react';
 
 const EMPTY_STATE_COPY: Record<string, { title: string; subtitle: string }> = {
   today: { title: 'All clear for today', subtitle: 'Enjoy the free time, or add something new.' },
@@ -22,12 +24,13 @@ const EMPTY_STATE_COPY: Record<string, { title: string; subtitle: string }> = {
 
 interface TaskListViewProps {
   title: string;
+  icon?: ReactNode;
   view?: SmartView;
   listId?: string;
   tag?: string;
 }
 
-export function TaskListView({ title, view, listId, tag }: TaskListViewProps) {
+export function TaskListView({ title, icon, view, listId, tag }: TaskListViewProps) {
   const [priority, setPriority] = useState<Task['priority'] | ''>('');
   const [sortBy, setSortBy] = useState<SortBy>('sort_order');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
@@ -69,18 +72,23 @@ export function TaskListView({ title, view, listId, tag }: TaskListViewProps) {
   return (
     <div className="flex h-full">
       <div className="min-w-0 flex-1 max-w-2xl">
-        <h1 className="mb-3 text-lg font-bold">{title}</h1>
-        {view !== 'completed' && <AddTaskInput onAdd={handleAdd} />}
-        <TaskFilterBar
-          priority={priority}
-          onPriorityChange={setPriority}
-          sortBy={sortBy}
-          sortDir={sortDir}
-          onSortChange={(by, dir) => {
-            setSortBy(by);
-            setSortDir(dir);
-          }}
+        <ViewHeader
+          icon={icon}
+          title={title}
+          actions={
+            <TaskFilterBar
+              priority={priority}
+              onPriorityChange={setPriority}
+              sortBy={sortBy}
+              sortDir={sortDir}
+              onSortChange={(by, dir) => {
+                setSortBy(by);
+                setSortDir(dir);
+              }}
+            />
+          }
         />
+        {view !== 'completed' && <AddTaskInput onAdd={handleAdd} />}
 
         {loading && <p style={{ color: 'var(--foreground-muted)' }}>Loading…</p>}
         {error && <p style={{ color: 'var(--color-danger)' }}>{error}</p>}

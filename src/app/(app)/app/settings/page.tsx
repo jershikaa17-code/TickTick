@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useCurrentUser } from '@/lib/hooks/useCurrentUser';
 import { apiFetch, ApiError } from '@/lib/apiClient';
 import { FormError } from '@/components/auth/AuthCard';
+import { ViewHeader } from '@/components/layout/ViewHeader';
+import { IconSettings, IconCrown } from '@/components/icons';
+import type { PublicUser } from '@/lib/repositories/userRepository';
 
 export default function SettingsPage() {
   const { user, loading, setUser } = useCurrentUser();
@@ -12,11 +15,84 @@ export default function SettingsPage() {
   if (!user) return <p>You need to be logged in to view this page.</p>;
 
   return (
-    <div className="max-w-md space-y-8">
-      <h1 className="text-xl font-semibold">Settings</h1>
-      <ProfileSection name={user.name} onUpdated={(name) => setUser({ ...user, name })} />
-      <PasswordSection />
+    <div className="max-w-md">
+      <ViewHeader icon={<IconSettings size={18} />} title="Settings" />
+      <div className="space-y-8 pt-2">
+        <PremiumSection user={user} />
+        <ProfileSection name={user.name} onUpdated={(name) => setUser({ ...user, name })} />
+        <PasswordSection />
+      </div>
     </div>
+  );
+}
+
+function PremiumSection({ user }: { user: PublicUser }) {
+  const [error, setError] = useState<string>();
+  const [submitting, setSubmitting] = useState(false);
+  const isPremium = user.subscription_plan === 'premium';
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout') === 'cancel') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the redirect URL's query string after a Stripe Checkout cancel
+      setError('Checkout was canceled.');
+    }
+  }, []);
+
+  async function handleUpgrade() {
+    setError(undefined);
+    setSubmitting(true);
+    try {
+      const { url } = await apiFetch<{ url: string }>('/api/billing/checkout', { method: 'POST' });
+      window.location.href = url;
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Something went wrong');
+      setSubmitting(false);
+    }
+  }
+
+  async function handleManageBilling() {
+    setError(undefined);
+    setSubmitting(true);
+    try {
+      const { url } = await apiFetch<{ url: string }>('/api/billing/portal', { method: 'POST' });
+      window.location.href = url;
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Something went wrong');
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section>
+      <h2 className="mb-2 text-sm font-medium">Premium</h2>
+      <FormError message={error} />
+      <div
+        className="flex items-center justify-between rounded-lg p-3"
+        style={{ background: 'var(--surface)' }}
+      >
+        <div className="flex items-center gap-2">
+          <IconCrown size={16} style={{ color: 'var(--color-premium)' }} />
+          <div>
+            <p className="text-sm font-medium">{isPremium ? 'Premium plan' : 'Free plan'}</p>
+            {isPremium && user.subscription_current_period_end && (
+              <p className="text-xs" style={{ color: 'var(--foreground-muted)' }}>
+                Renews {new Date(user.subscription_current_period_end).toLocaleDateString()}
+              </p>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={isPremium ? handleManageBilling : handleUpgrade}
+          className="rounded-md px-3 py-1.5 text-xs font-medium text-white disabled:opacity-60"
+          style={{ background: 'var(--color-premium)' }}
+        >
+          {isPremium ? 'Manage billing' : 'Upgrade'}
+        </button>
+      </div>
+    </section>
   );
 }
 

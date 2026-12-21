@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import type { Task } from '@/lib/repositories/taskRepository';
 import type { UpdateTaskInput } from '@/lib/validation/task';
-import { PRIORITY_LABELS, PRIORITY_ORDER } from './priority';
+import { PRIORITY_LABELS, PRIORITY_ORDER, PRIORITY_COLORS } from './priority';
 import { SubtaskList } from './SubtaskList';
 import { RecurrencePicker, type RecurrenceFreqOption } from './RecurrencePicker';
 import { ReminderList } from './ReminderList';
 import { AttachmentList } from './AttachmentList';
+import { IconX, IconFlag } from '@/components/icons';
+import { Menu, MenuItem } from '@/components/ui/Menu';
 
 interface TaskDetailPanelProps {
   task: Task;
@@ -63,10 +65,44 @@ export function TaskDetailPanel({ task, onClose, onSave, onSubtasksChanged }: Ta
       className="w-80 shrink-0 overflow-y-auto border-l p-4"
       style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
     >
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-medium">Task details</h2>
-        <button type="button" onClick={onClose} aria-label="Close">
-          ✕
+      <div className="mb-3 flex items-center justify-between">
+        <Menu
+          width={150}
+          trigger={({ toggle }) => (
+            <button
+              type="button"
+              onClick={toggle}
+              className="flex items-center gap-1.5 rounded-md px-1.5 py-1 text-xs hover:bg-[var(--surface-hover)]"
+              style={{ color: priority === 'none' ? 'var(--foreground-muted)' : PRIORITY_COLORS[priority] }}
+            >
+              <IconFlag size={14} />
+              {PRIORITY_LABELS[priority]}
+            </button>
+          )}
+        >
+          {(close) =>
+            PRIORITY_ORDER.map((p) => (
+              <MenuItem
+                key={p}
+                active={priority === p}
+                onClick={() => {
+                  setPriority(p);
+                  close();
+                }}
+              >
+                {PRIORITY_LABELS[p]}
+              </MenuItem>
+            ))
+          }
+        </Menu>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="rounded-md p-1 hover:bg-[var(--surface-hover)]"
+          style={{ color: 'var(--foreground-muted)' }}
+        >
+          <IconX size={16} />
         </button>
       </div>
 
@@ -75,8 +111,7 @@ export function TaskDetailPanel({ task, onClose, onSave, onSubtasksChanged }: Ta
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full rounded-md border px-3 py-2 text-sm font-medium"
-          style={{ borderColor: 'var(--border)' }}
+          className="w-full bg-transparent text-[15px] font-semibold outline-none"
         />
 
         <textarea
@@ -87,24 +122,6 @@ export function TaskDetailPanel({ task, onClose, onSave, onSubtasksChanged }: Ta
           className="w-full rounded-md border px-3 py-2 text-sm"
           style={{ borderColor: 'var(--border)' }}
         />
-
-        <div>
-          <label className="mb-1 block text-xs" style={{ color: 'var(--foreground-muted)' }}>
-            Priority
-          </label>
-          <select
-            value={priority}
-            onChange={(e) => setPriority(e.target.value as Task['priority'])}
-            className="w-full rounded-md border px-3 py-2 text-sm"
-            style={{ borderColor: 'var(--border)' }}
-          >
-            {PRIORITY_ORDER.map((p) => (
-              <option key={p} value={p}>
-                {PRIORITY_LABELS[p]}
-              </option>
-            ))}
-          </select>
-        </div>
 
         <div>
           <label className="mb-1 block text-xs" style={{ color: 'var(--foreground-muted)' }}>

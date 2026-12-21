@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { useAttachments } from '@/lib/hooks/useAttachments';
+import { IconX, IconPaperclip } from '@/components/icons';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -31,10 +32,11 @@ export function AttachmentList({ taskId }: { taskId: string }) {
           <div key={attachment.id} className="flex items-center justify-between text-sm">
             <a
               href={`/api/attachments/${attachment.id}/download`}
-              className="truncate underline"
+              className="flex min-w-0 items-center gap-1.5 truncate"
               style={{ color: 'var(--color-brand)' }}
             >
-              {attachment.filename}
+              <IconPaperclip size={13} />
+              <span className="truncate">{attachment.filename}</span>
             </a>
             <div className="flex shrink-0 items-center gap-2">
               <span className="text-xs" style={{ color: 'var(--foreground-muted)' }}>
@@ -45,9 +47,8 @@ export function AttachmentList({ taskId }: { taskId: string }) {
                 onClick={() => removeAttachment(attachment.id)}
                 aria-label="Remove attachment"
                 style={{ color: 'var(--color-danger)' }}
-                className="text-xs"
               >
-                ✕
+                <IconX size={13} />
               </button>
             </div>
           </div>

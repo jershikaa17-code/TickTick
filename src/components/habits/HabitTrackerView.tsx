@@ -5,6 +5,8 @@ import { buildWeekDays, isSameDay } from '@/lib/calendarDays';
 import { useHabits } from '@/lib/hooks/useHabits';
 import { useCalendarSettings } from '@/lib/hooks/useCalendarSettings';
 import { computeCurrentStreak } from '@/lib/habitStreak';
+import { ViewHeader } from '@/components/layout/ViewHeader';
+import { IconClock, IconMore, IconX, IconPlus } from '@/components/icons';
 
 export function HabitTrackerView() {
   const { settings } = useCalendarSettings();
@@ -26,28 +28,32 @@ export function HabitTrackerView() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-lg font-bold">Habits</h1>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setShowForm((s) => !s)}
-            className="rounded-md px-2 py-1 text-xs"
-            style={{ background: 'var(--surface)' }}
-          >
-            + Add habit
-          </button>
-          <button
-            type="button"
-            aria-label="More options"
-            title="More options"
-            className="flex h-7 w-7 items-center justify-center rounded-md text-sm"
-            style={{ color: 'var(--foreground-muted)' }}
-          >
-            ⋯
-          </button>
-        </div>
-      </div>
+      <ViewHeader
+        icon={<IconClock size={18} />}
+        title="Habits"
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setShowForm((s) => !s)}
+              className="flex items-center gap-1 rounded-md px-2 py-1 text-xs"
+              style={{ background: 'var(--surface)' }}
+            >
+              <IconPlus size={13} />
+              Add habit
+            </button>
+            <button
+              type="button"
+              aria-label="More options"
+              title="More options"
+              className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--surface-hover)]"
+              style={{ color: 'var(--foreground-muted)' }}
+            >
+              <IconMore size={16} />
+            </button>
+          </>
+        }
+      />
 
       {showForm && (
         <form onSubmit={handleCreate} className="mb-4 flex gap-2">
@@ -123,7 +129,7 @@ export function HabitTrackerView() {
                   style={{ color: 'var(--color-danger)' }}
                   aria-label={`Delete ${habit.name}`}
                 >
-                  ✕
+                  <IconX size={13} />
                 </button>
               </div>
 

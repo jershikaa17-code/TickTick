@@ -1,4 +1,5 @@
 import { findDueReminders, markReminderDelivered } from '@/lib/repositories/reminderRepository';
+import { createNotification } from '@/lib/repositories/notificationRepository';
 import { sendEmail } from '@/lib/email';
 
 export async function runOnce(now: Date = new Date()): Promise<{ processed: number; failed: number }> {
@@ -15,6 +16,13 @@ export async function runOnce(now: Date = new Date()): Promise<{ processed: numb
         html: `<p>This is a reminder for your task: <strong>${reminder.task_title}</strong>.</p>`,
       });
       await markReminderDelivered(reminder.id);
+      await createNotification({
+        userId: reminder.user_id,
+        taskId: reminder.task_id,
+        type: 'reminder',
+        title: reminder.task_title,
+        body: 'Reminder due',
+      });
       processed += 1;
     } catch (error) {
       // Left undelivered — will be retried on the next poll.

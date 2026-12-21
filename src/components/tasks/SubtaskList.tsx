@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useSubtasks } from '@/lib/hooks/useSubtasks';
+import { IconX } from '@/components/icons';
 
 export function SubtaskList({ taskId, onChange }: { taskId: string; onChange?: () => void }) {
   const { subtasks, addSubtask, toggleSubtask, removeSubtask } = useSubtasks(taskId, onChange);
@@ -52,10 +53,10 @@ export function SubtaskList({ taskId, onChange }: { taskId: string; onChange?: (
               type="button"
               onClick={() => removeSubtask(subtask.id)}
               aria-label="Remove subtask"
-              className="text-xs opacity-0 group-hover:opacity-100"
+              className="opacity-0 group-hover:opacity-100"
               style={{ color: 'var(--color-danger)' }}
             >
-              ✕
+              <IconX size={13} />
             </button>
           </div>
         ))}

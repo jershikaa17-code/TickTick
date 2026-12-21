@@ -1,21 +1,29 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useLists } from '@/lib/hooks/useLists';
 import { useTags } from '@/lib/hooks/useTags';
+import { useSidebar } from './SidebarContext';
+import {
+  IconToday,
+  IconWeek,
+  IconInbox,
+  IconPlus,
+  IconHash,
+  IconCrown,
+  IconChevronRight,
+  IconCheckCircle,
+} from '@/components/icons';
 
 const smartLists = [
-  { href: '/app/today', label: 'Today', icon: '📅' },
-  { href: '/app/tomorrow', label: 'Tomorrow', icon: '📆' },
-  { href: '/app/upcoming', label: 'Next 7 Days', icon: '🗓' },
-  { href: '/app', label: 'All Tasks', icon: '📥' },
-  { href: '/app/completed', label: 'Completed', icon: '✅' },
+  { href: '/app/today', label: 'Today', Icon: IconToday },
+  { href: '/app/upcoming', label: 'Next 7 Days', Icon: IconWeek },
+  { href: '/app', label: 'Inbox', Icon: IconInbox },
 ];
 
 export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false);
+  const { collapsed } = useSidebar();
   const pathname = usePathname();
   const { lists, createList } = useLists();
   const { tags, createTag } = useTags();
@@ -36,79 +44,49 @@ export function Sidebar() {
     if (name?.trim()) await createTag(name.trim());
   }
 
-  if (collapsed) {
-    return (
-      <div className="flex items-start p-2" style={{ background: 'var(--surface)' }}>
-        <button
-          type="button"
-          onClick={() => setCollapsed(false)}
-          aria-label="Expand sidebar"
-          className="flex h-8 w-8 items-center justify-center rounded-md text-sm"
-        >
-          📖
-        </button>
-      </div>
-    );
-  }
+  if (collapsed) return null;
 
   return (
     <aside
-      className="hidden md:flex md:flex-col shrink-0"
-      style={{ width: 'var(--sidebar-width)', background: 'var(--surface)' }}
+      className="hidden md:flex md:flex-col shrink-0 border-r"
+      style={{ width: 'var(--sidebar-width)', background: 'var(--sidebar-bg)', borderColor: 'var(--border)' }}
     >
-      <div className="flex items-center justify-end px-3" style={{ height: 'var(--header-height)' }}>
-        <button
-          type="button"
-          onClick={() => setCollapsed(true)}
-          aria-label="Collapse sidebar"
-          className="flex h-7 w-7 items-center justify-center rounded-md text-sm"
-          style={{ color: 'var(--foreground-muted)' }}
-        >
-          📖
-        </button>
-      </div>
-
-      <nav className="flex-1 overflow-y-auto px-2.5 pb-2 space-y-5">
+      <nav className="flex-1 overflow-y-auto px-2.5 pt-3 pb-2 space-y-5">
         <div className="space-y-0.5">
-          {smartLists.map((item) => (
+          {smartLists.map(({ href, label, Icon }) => (
             <Link
-              key={item.href}
-              href={item.href}
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] hover:bg-[var(--surface-hover)]"
-              style={isActive(item.href) ? { background: 'var(--surface-active)' } : undefined}
+              key={href}
+              href={href}
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] hover:bg-[var(--surface-hover)]"
+              style={isActive(href) ? { background: 'var(--surface-active)' } : undefined}
             >
-              <span className="text-[15px]">{item.icon}</span>
-              {item.label}
+              <Icon size={17} style={{ color: 'var(--foreground-muted)' }} />
+              {label}
             </Link>
           ))}
         </div>
 
         <div className="space-y-0.5">
           <div className="flex items-center justify-between px-2.5 pb-1">
-            <p
-              className="text-xs font-semibold tracking-wide"
-              style={{ color: 'var(--foreground-muted)' }}
-            >
+            <p className="text-xs font-semibold tracking-wide" style={{ color: 'var(--foreground-muted)' }}>
               Lists
             </p>
             <button
               type="button"
               onClick={handleAddList}
               aria-label="Add list"
-              className="text-sm leading-none"
+              className="rounded p-0.5 hover:bg-[var(--surface-hover)]"
               style={{ color: 'var(--foreground-muted)' }}
             >
-              +
+              <IconPlus size={14} />
             </button>
           </div>
           {topLevelLists.map((list) => (
             <div key={list.id}>
               <Link
                 href={`/app/list/${list.id}`}
-                className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] hover:bg-[var(--surface-hover)]"
-                style={
-                  isActive(`/app/list/${list.id}`) ? { background: 'var(--surface-active)' } : undefined
-                }
+                className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] hover:bg-[var(--surface-hover)]"
+                style={isActive(`/app/list/${list.id}`) ? { background: 'var(--surface-active)' } : undefined}
               >
                 <ListDot color={list.color} isFolder={list.is_folder} />
                 <span className="truncate">{list.name}</span>
@@ -121,11 +99,9 @@ export function Sidebar() {
                       <Link
                         key={child.id}
                         href={`/app/list/${child.id}`}
-                        className="flex items-center gap-2.5 rounded-md px-2.5 py-1 text-[13px] hover:bg-[var(--surface-hover)]"
+                        className="flex items-center gap-2.5 rounded-lg px-2.5 py-1 text-[13.5px] hover:bg-[var(--surface-hover)]"
                         style={
-                          isActive(`/app/list/${child.id}`)
-                            ? { background: 'var(--surface-active)' }
-                            : undefined
+                          isActive(`/app/list/${child.id}`) ? { background: 'var(--surface-active)' } : undefined
                         }
                       >
                         <ListDot color={child.color} isFolder={false} />
@@ -144,45 +120,50 @@ export function Sidebar() {
         </div>
 
         <div className="space-y-0.5">
-          <p
-            className="px-2.5 pb-1 text-xs font-semibold tracking-wide"
-            style={{ color: 'var(--foreground-muted)' }}
-          >
+          <p className="px-2.5 pb-1 text-xs font-semibold tracking-wide" style={{ color: 'var(--foreground-muted)' }}>
             Filters
           </p>
-          <p className="px-2.5 text-xs leading-snug" style={{ color: 'var(--foreground-muted)' }}>
-            Display tasks filtered by list, date, priority, tag, and more.
-          </p>
+          <Link
+            href="/app/all"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] hover:bg-[var(--surface-hover)]"
+            style={isActive('/app/all') ? { background: 'var(--surface-active)' } : undefined}
+          >
+            <IconCheckCircle size={16} style={{ color: 'var(--foreground-muted)' }} />
+            All Tasks
+          </Link>
+          <Link
+            href="/app/completed"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] hover:bg-[var(--surface-hover)]"
+            style={isActive('/app/completed') ? { background: 'var(--surface-active)' } : undefined}
+          >
+            <IconCheckCircle size={16} style={{ color: 'var(--foreground-muted)' }} />
+            Completed
+          </Link>
         </div>
 
         <div className="space-y-0.5">
           <div className="flex items-center justify-between px-2.5 pb-1">
-            <p
-              className="text-xs font-semibold tracking-wide"
-              style={{ color: 'var(--foreground-muted)' }}
-            >
+            <p className="text-xs font-semibold tracking-wide" style={{ color: 'var(--foreground-muted)' }}>
               Tags
             </p>
             <button
               type="button"
               onClick={handleAddTag}
               aria-label="Add tag"
-              className="text-sm leading-none"
+              className="rounded p-0.5 hover:bg-[var(--surface-hover)]"
               style={{ color: 'var(--foreground-muted)' }}
             >
-              +
+              <IconPlus size={14} />
             </button>
           </div>
           {tags.map((tag) => (
             <Link
               key={tag.id}
               href={`/app/tag/${encodeURIComponent(tag.name)}`}
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] hover:bg-[var(--surface-hover)]"
-              style={
-                isActive(`/app/tag/${tag.name}`) ? { background: 'var(--surface-active)' } : undefined
-              }
+              className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] hover:bg-[var(--surface-hover)]"
+              style={isActive(`/app/tag/${tag.name}`) ? { background: 'var(--surface-active)' } : undefined}
             >
-              <span style={{ color: 'var(--foreground-muted)' }}>#</span>
+              <IconHash size={14} style={{ color: 'var(--foreground-muted)' }} />
               <span className="truncate">{tag.name}</span>
             </Link>
           ))}
@@ -196,11 +177,14 @@ export function Sidebar() {
 
       <Link
         href="/app/settings"
-        className="mx-2.5 mb-3 flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] font-medium"
+        className="mx-2.5 mb-3 flex items-center justify-between rounded-lg px-2.5 py-2 text-[13px] font-medium"
         style={{ background: 'var(--surface-hover)', color: 'var(--color-premium)' }}
       >
-        <span aria-hidden>✦</span>
-        Upgrade to Premium
+        <span className="flex items-center gap-2">
+          <IconCrown size={15} />
+          Upgrade to Premium
+        </span>
+        <IconChevronRight size={14} />
       </Link>
     </aside>
   );

@@ -9,6 +9,8 @@ import { MonthView } from './MonthView';
 import { TimeGridView } from './TimeGridView';
 import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel';
 import { patchTask } from '@/lib/taskActions';
+import { ViewHeader } from '@/components/layout/ViewHeader';
+import { IconSettings, IconChevronRight } from '@/components/icons';
 
 type ViewMode = 'month' | 'week' | 'day';
 
@@ -84,59 +86,71 @@ export function CalendarView() {
   return (
     <div className="flex h-full">
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="mb-2 flex items-center justify-between">
-          <h1 className="text-lg font-bold">
-            {view === 'month' ? monthLabel(cursor.getFullYear(), cursor.getMonth()) : cursor.toLocaleDateString()}
-          </h1>
-
-          <div className="flex items-center gap-2 text-sm">
-            <a
-              href="/api/calendar/export.ics"
-              className="rounded-md px-2 py-1 text-xs"
-              style={{ background: 'var(--surface)', color: 'var(--foreground-muted)' }}
-              title="Subscribe / export as ICS"
-            >
-              Export
-            </a>
-            <button
-              type="button"
-              onClick={() => setShowSettings((s) => !s)}
-              className="rounded-md px-2 py-1 text-xs"
-              style={{ background: 'var(--surface)', color: 'var(--foreground-muted)' }}
-            >
-              ⚙ Settings
-            </button>
-            <button type="button" onClick={goPrev} className="px-1" aria-label="Previous">
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={goToday}
-              className="rounded-md px-2 py-1 text-xs"
-              style={{ background: 'var(--surface)' }}
-            >
-              Today
-            </button>
-            <button type="button" onClick={goNext} className="px-1" aria-label="Next">
-              ›
-            </button>
-
-            {(['month', 'week', 'day'] as ViewMode[]).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setView(mode)}
-                className="rounded-md px-2 py-1 text-xs capitalize"
-                style={{
-                  background: view === mode ? 'var(--color-brand)' : 'var(--surface)',
-                  color: view === mode ? '#ffffff' : 'var(--foreground)',
-                }}
+        <ViewHeader
+          title={view === 'month' ? monthLabel(cursor.getFullYear(), cursor.getMonth()) : cursor.toLocaleDateString()}
+          actions={
+            <div className="flex items-center gap-2 text-sm">
+              <a
+                href="/api/calendar/export.ics"
+                className="rounded-md px-2 py-1 text-xs"
+                style={{ background: 'var(--surface)', color: 'var(--foreground-muted)' }}
+                title="Subscribe / export as ICS"
               >
-                {mode}
+                Export
+              </a>
+              <button
+                type="button"
+                onClick={() => setShowSettings((s) => !s)}
+                aria-label="Calendar settings"
+                className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--surface-hover)]"
+                style={{ color: 'var(--foreground-muted)' }}
+              >
+                <IconSettings size={16} />
               </button>
-            ))}
-          </div>
-        </div>
+              <button
+                type="button"
+                onClick={goPrev}
+                className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--surface-hover)]"
+                aria-label="Previous"
+                style={{ color: 'var(--foreground-muted)' }}
+              >
+                <IconChevronRight size={15} style={{ transform: 'rotate(180deg)' }} />
+              </button>
+              <button
+                type="button"
+                onClick={goToday}
+                className="rounded-md px-2 py-1 text-xs"
+                style={{ background: 'var(--surface)' }}
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-[var(--surface-hover)]"
+                aria-label="Next"
+                style={{ color: 'var(--foreground-muted)' }}
+              >
+                <IconChevronRight size={15} />
+              </button>
+
+              {(['month', 'week', 'day'] as ViewMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setView(mode)}
+                  className="rounded-md px-2 py-1 text-xs capitalize"
+                  style={{
+                    background: view === mode ? 'var(--color-brand)' : 'var(--surface)',
+                    color: view === mode ? '#ffffff' : 'var(--foreground)',
+                  }}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          }
+        />
 
         {showSettings && (
           <div
